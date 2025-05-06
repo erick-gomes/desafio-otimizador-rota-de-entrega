@@ -1,0 +1,28 @@
+{
+  "name": "desafio-otimizador-rota-de-entrega",
+  "version": "1.0.0",
+  "description": "desafio prático de estágio",
+  "homepage": "https://github.com/erick-gomes/desafio-otimizador-rota-de-entrega#readme",
+  "bugs": {
+    "url": "https://github.com/erick-gomes/desafio-otimizador-rota-de-entrega/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/erick-gomes/desafio-otimizador-rota-de-entrega.git"
+  },
+  "license": "ISC",
+  "author": "Erick Barros Ferreira Gomes",
+  "type": "commonjs",
+  "main": "build/index.js",
+  "scripts": {
+    "start": "node build/index.js",
+    "build": "tsup src/index.ts --out-dir build",
+    "dev": "tsx watch src/index.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.9",
+    "tsup": "^8.4.0",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3"
+  }
+}
