@@ -29,8 +29,8 @@ export class SalvarPontosDeEntregaUseCase {
                 'utf-8'
             )
         } catch (_error) {
-            return { status: 500, message: 'Erro ao criar o arquivo!' }
+            return { status: 500, message: 'Erro interno no servidor' }
         }
-        return { status: 201, message: 'Arquivo criado com sucesso!' }
+        return { status: 201, message: 'Arquivo criado com sucesso' }
     }
 }
