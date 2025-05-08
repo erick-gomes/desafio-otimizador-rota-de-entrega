@@ -1,5 +1,5 @@
 import fs from 'fs/promises'
-import { PontoDeEntregaDTO } from "./PontoDeEntregaDTO";
+import type { PontoDeEntregaDTO } from "./PontoDeEntregaDTO";
 
 interface LerPontosDeEntregaUseCaseResponse {
     status: number

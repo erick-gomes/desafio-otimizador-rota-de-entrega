@@ -1,4 +1,4 @@
-import { PontoDeEntregaDTO } from "./PontoDeEntregaDTO"
+import type { PontoDeEntregaDTO } from "./PontoDeEntregaDTO"
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
@@ -68,7 +68,7 @@ export class CalcularMelhorRotaDeEntregaUseCase {
             if (!vizinhos) break
 
             let menorVizinhoId: string | null = null
-            let menorDistancia = Infinity
+            let menorDistancia = Number.POSITIVE_INFINITY
 
             for (const [vizinhoId, distancia] of vizinhos.entries()) {
                 if (!pontosVisitados.has(vizinhoId) && distancia < menorDistancia) {
@@ -90,7 +90,7 @@ export class CalcularMelhorRotaDeEntregaUseCase {
     
     async execute(): Promise<CalcularMelhorRotaDeEntregaUseCaseResponse> {
         let melhorRota: string[] = []
-        let menorDistanciaTotal = Infinity
+        let menorDistanciaTotal = Number.POSITIVE_INFINITY
 
         for (const { id } of this.pontosDeEntrega) {
             const { melhorRota: ordemRota, distanciaTotal } = this.calcularMelhorRotaParaPontoInicial({id})
