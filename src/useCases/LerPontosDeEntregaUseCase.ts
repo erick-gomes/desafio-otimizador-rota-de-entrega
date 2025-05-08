@@ -27,12 +27,6 @@ export class LerPontosDeEntregaUseCase {
 						message: 'Erro: coordenadas inválidas',
 					}
 				}
-				if (ponto.x < 0 || ponto.y < 0) {
-					return {
-						status: 400,
-						message: 'Erro: coordenadas não podem ser negativas',
-					}
-				}
 				if (!ponto.id || typeof ponto.id !== 'string') {
 					return {
 						status: 400,
