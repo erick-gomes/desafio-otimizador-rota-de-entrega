@@ -1,5 +1,5 @@
 export interface PontoDeEntregaDTO {
-    id: string;
-    x: number;
-    y: number;
+	id: string
+	x: number
+	y: number
 }
