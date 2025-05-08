@@ -1,4 +1,4 @@
-import fs from 'fs/promises'
+import fs from 'node:fs/promises'
 import type { PontoDeEntregaDTO } from './PontoDeEntregaDTO'
 
 interface LerPontosDeEntregaUseCaseResponse {
@@ -18,7 +18,10 @@ export class LerPontosDeEntregaUseCase {
 				pontosDeEntrega,
 			) as PontoDeEntregaDTO[]
 			for (const ponto of pontosDeEntregaParsed) {
-				if (typeof ponto.x !== 'number' || typeof ponto.y !== 'number') {
+				if (
+					typeof ponto.x !== 'number' ||
+					typeof ponto.y !== 'number'
+				) {
 					return {
 						status: 400,
 						message: 'Erro: coordenadas inválidas',

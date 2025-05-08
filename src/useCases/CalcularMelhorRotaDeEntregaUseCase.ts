@@ -46,11 +46,11 @@ export class CalcularMelhorRotaDeEntregaUseCase {
 					segundoPontoDeEntrega,
 				})
 				matrizDeDistanciaEntrePontos
-					.get(primeiroPontoDeEntrega.id)!
-					.set(segundoPontoDeEntrega.id, distancia)
+					.get(primeiroPontoDeEntrega.id)
+					?.set(segundoPontoDeEntrega.id, distancia)
 				matrizDeDistanciaEntrePontos
-					.get(segundoPontoDeEntrega.id)!
-					.set(primeiroPontoDeEntrega.id, distancia)
+					.get(segundoPontoDeEntrega.id)
+					?.set(primeiroPontoDeEntrega.id, distancia)
 			}
 		}
 		return matrizDeDistanciaEntrePontos
