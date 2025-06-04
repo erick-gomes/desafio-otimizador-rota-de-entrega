@@ -1,8 +1,10 @@
 import { Router } from 'express'
 import { encontrarRotaController } from '../controllers/encontrar-rota.controller'
+import { param } from 'express-validator'
 
 const router = Router()
 
-router.get('/rota/:id', encontrarRotaController)
+const validarRotaId = [param('id').isMongoId()]
+router.get('/rota/:id', validarRotaId, encontrarRotaController)
 
 export { router as rotaRouter }
