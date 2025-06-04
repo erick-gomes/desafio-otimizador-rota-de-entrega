@@ -1,7 +1,9 @@
 import { SalvarPontosDeEntregaUseCase } from './useCases/SalvarPontosDeEntregaUseCase'
 import { LerPontosDeEntregaUseCase } from './useCases/LerPontosDeEntregaUseCase'
 import { CalcularMelhorRotaDeEntregaUseCase } from './useCases/CalcularMelhorRotaDeEntregaUseCase'
+import { connectDB } from './db'
 
+connectDB()
 const salvarPontosDeEntregaUseCase = new SalvarPontosDeEntregaUseCase()
 salvarPontosDeEntregaUseCase
 	.execute()
