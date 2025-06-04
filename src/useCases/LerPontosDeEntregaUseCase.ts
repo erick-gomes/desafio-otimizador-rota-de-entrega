@@ -1,5 +1,5 @@
 import fs from 'node:fs/promises'
-import type { PontoDeEntregaDTO } from './PontoDeEntregaDTO'
+import type { PontoDeEntregaDTO } from './dtos/PontoDeEntregaDTO'
 
 interface LerPontosDeEntregaUseCaseResponse {
 	status: number

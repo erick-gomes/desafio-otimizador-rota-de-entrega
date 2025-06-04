@@ -1,4 +1,4 @@
-import type { PontoDeEntregaDTO } from './PontoDeEntregaDTO'
+import type { PontoDeEntregaDTO } from './dtos/PontoDeEntregaDTO'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
@@ -26,7 +26,7 @@ interface CalcularMelhorRotaDeEntregaUseCaseResponse {
 }
 
 export class CalcularMelhorRotaDeEntregaUseCase {
-	constructor(private pontosDeEntrega: PontoDeEntregaDTO[]) {}
+	constructor(private pontosDeEntrega: PontoDeEntregaDTO[]) { }
 
 	private calcularDistanciasEntrePontos(): calcularDistanciasEntrePontosResponse {
 		const matrizDeDistanciaEntrePontos: calcularDistanciasEntrePontosResponse =

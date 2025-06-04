@@ -1,4 +1,4 @@
-import type { PontoDeEntregaDTO } from './PontoDeEntregaDTO'
+import type { PontoDeEntregaDTO } from './dtos/PontoDeEntregaDTO'
 import { randomUUID } from 'node:crypto'
 import fs from 'node:fs/promises'
 
