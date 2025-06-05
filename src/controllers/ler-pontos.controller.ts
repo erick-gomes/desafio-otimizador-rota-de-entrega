@@ -12,7 +12,7 @@ export const lerPontosController: RequestHandler = async (req, res) => {
 		_id: req.params.id,
 	})
 	if (!ponto) {
-		res.status(404).json({ error: 'Ponto de entrega não encontrado' })
+		res.status(404).json({ error: 'Ponto de entrega não encontrado.' })
 		return
 	}
 	res.status(200).json({

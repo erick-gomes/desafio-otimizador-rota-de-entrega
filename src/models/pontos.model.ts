@@ -1,6 +1,12 @@
 import { Schema, model } from 'mongoose'
 
-const PontoSchema = new Schema({
+export interface IPonto {
+	_id: Schema.Types.ObjectId
+	x: number
+	y: number
+}
+
+const PontoSchema = new Schema<IPonto>({
 	x: {
 		type: Number,
 		required: true,
@@ -11,4 +17,4 @@ const PontoSchema = new Schema({
 	},
 })
 
-export const Pontos = model('Pontos', PontoSchema)
+export const Pontos = model<IPonto>('Pontos', PontoSchema)

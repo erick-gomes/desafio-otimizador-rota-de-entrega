@@ -15,6 +15,7 @@ export const salvarPontosController: RequestHandler = async (req, res) => {
 	})
 	res.status(201).json({
 		message: 'Pontos cadastrados com sucesso.',
+		id: rota._id,
 		ids: rota.pontos.map((ponto) => ponto._id),
 	})
 }
