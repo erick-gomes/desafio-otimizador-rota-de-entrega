@@ -6,7 +6,9 @@ import { body, param } from 'express-validator'
 const router = Router()
 
 const validarCriacaoPontos = [
-	body('').isArray({ min: 1 }).withMessage('Deve ser um array não vazio'),
+	body('')
+		.isArray({ min: 1 })
+		.withMessage('Os pontos de entrega devem ser um array não vazio.'),
 	body('*.x')
 		.notEmpty()
 		.withMessage('O campo x é obrigatório')

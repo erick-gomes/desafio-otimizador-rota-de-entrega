@@ -1,6 +1,7 @@
 import type { RequestHandler } from 'express'
 import { validationResult } from 'express-validator'
-import { PontoDeEntrega } from '../models/PontoDeEntrega.model'
+import { Rotas } from '../models/rotas.model'
+import { Pontos } from '../models/pontos.model'
 
 export const salvarPontosController: RequestHandler = async (req, res) => {
 	const errors = validationResult(req)
@@ -8,10 +9,12 @@ export const salvarPontosController: RequestHandler = async (req, res) => {
 		res.status(400).json({ errors: errors.array() })
 		return
 	}
-	const pontosDeEntrega = await PontoDeEntrega.insertMany(req.body)
-	const ids = pontosDeEntrega.map((ponto) => ponto._id)
+	const pontos = await Pontos.insertMany(req.body)
+	const rota = await Rotas.insertOne({
+		pontos: pontos.map((ponto) => ponto._id),
+	})
 	res.status(201).json({
-		message: 'Pontos de entrega cadastrados com sucesso.',
-		ids,
+		message: 'Pontos cadastrados com sucesso.',
+		ids: rota.pontos.map((ponto) => ponto._id),
 	})
 }

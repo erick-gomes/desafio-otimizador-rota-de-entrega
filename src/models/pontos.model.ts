@@ -1,6 +1,6 @@
 import { Schema, model } from 'mongoose'
 
-const PontoDeEntregaSchema = new Schema({
+const PontoSchema = new Schema({
 	x: {
 		type: Number,
 		required: true,
@@ -11,4 +11,4 @@ const PontoDeEntregaSchema = new Schema({
 	},
 })
 
-export const PontoDeEntrega = model('PontoDeEntrega', PontoDeEntregaSchema)
+export const Pontos = model('Pontos', PontoSchema)
