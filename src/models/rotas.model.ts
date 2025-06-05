@@ -1,14 +1,14 @@
-import { Schema, model } from 'mongoose'
+import { Types, Schema, model } from 'mongoose'
 
 export interface IRota {
-	_id: Schema.Types.ObjectId
-	pontos: Array<Schema.Types.ObjectId>
+	_id: Types.ObjectId
+	pontos: Array<Types.ObjectId>
 }
 
 const RotaSchema = new Schema<IRota>({
 	pontos: [
 		{
-			type: Schema.Types.ObjectId,
+			type: Types.ObjectId,
 			ref: 'Pontos',
 			required: true,
 		},

@@ -19,7 +19,9 @@
     "build": "tsup src/index.ts --out-dir build",
     "dev": "tsx watch src/index.ts",
     "lint": "biome lint src --apply",
-    "format": "biome format src --write"
+    "format": "biome format src --write",
+    "test": "jest --config jest.config.js",
+    "coverage": "jest --config jest.config.js --coverage"
   },
   "devDependencies": {
     "@biomejs/biome": "1.9.4",

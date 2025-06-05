@@ -60,7 +60,7 @@ export class CalcularMelhorRotaDeEntregaUseCase {
 		return matrizDeDistanciaEntrePontos
 	}
 
-	private calcularDistancia({
+	public calcularDistancia({
 		primeiroPontoDeEntrega,
 		segundoPontoDeEntrega,
 	}: calcularDistanciaRequest): calcularDistanciaResponse {

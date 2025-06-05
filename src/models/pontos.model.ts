@@ -1,7 +1,7 @@
-import { Schema, model } from 'mongoose'
+import { type Types, Schema, model } from 'mongoose'
 
 export interface IPonto {
-	_id: Schema.Types.ObjectId
+	_id: Types.ObjectId
 	x: number
 	y: number
 }
