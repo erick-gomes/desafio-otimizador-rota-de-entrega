@@ -10,7 +10,7 @@ export const salvarPontosController: RequestHandler = async (req, res) => {
 	}
 	const pontosDeEntrega = await PontoDeEntrega.insertMany(req.body)
 	const ids = pontosDeEntrega.map((ponto) => ponto._id)
-	res.status(200).json({
+	res.status(201).json({
 		message: 'Pontos de entrega cadastrados com sucesso.',
 		ids,
 	})
