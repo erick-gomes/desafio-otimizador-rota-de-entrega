@@ -24,7 +24,9 @@ const validarCriacaoPontos = [
 ]
 router.post('/pontos', validarCriacaoPontos, salvarPontosController)
 
-const validarBuscaPonto = [param('id').isMongoId()]
+const validarBuscaPonto = [
+	param('id').isMongoId().withMessage('ID do ponto inválido.'),
+]
 router.get('/pontos/:id', validarBuscaPonto, lerPontoController)
 
 export { router as pontosRouter }

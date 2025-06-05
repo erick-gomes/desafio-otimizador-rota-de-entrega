@@ -4,7 +4,9 @@ import { param } from 'express-validator'
 
 const router = Router()
 
-const validarRotaId = [param('id').isMongoId()]
+const validarRotaId = [
+	param('id').isMongoId().withMessage('ID da rota inválido.'),
+]
 router.get('/rota/:id', validarRotaId, encontrarRotaController)
 
 export { router as rotaRouter }
