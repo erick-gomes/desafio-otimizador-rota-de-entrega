@@ -1,7 +1,11 @@
 import { Schema, model } from 'mongoose'
-import { Pontos } from './pontos.model'
 
-const RotaSchema = new Schema({
+export interface IRota {
+	_id: Schema.Types.ObjectId
+	pontos: Array<Schema.Types.ObjectId>
+}
+
+const RotaSchema = new Schema<IRota>({
 	pontos: [
 		{
 			type: Schema.Types.ObjectId,
@@ -11,4 +15,4 @@ const RotaSchema = new Schema({
 	],
 })
 
-export const Rotas = model('Rotas', RotaSchema)
+export const Rotas = model<IRota>('Rotas', RotaSchema)

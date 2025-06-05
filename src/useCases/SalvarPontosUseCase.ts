@@ -1,14 +1,13 @@
 import { Pontos } from '../models/pontos.model'
 import { Rotas } from '../models/rotas.model'
-import type { PontoDeEntregaDTO } from './dtos/PontoDeEntregaDTO'
-import type { Types } from 'mongoose'
+import type { IRota } from '../models/rotas.model'
 
 interface SalvarPontosUseCaseRequest {
-	pontos: PontoDeEntregaDTO[]
+	pontos: IRota[]
 }
 interface SalvarPontosUseCaseResponse {
-	id: Types.ObjectId
-	ids: Types.ObjectId[]
+	id: IRota['_id']
+	ids: IRota['pontos']
 }
 
 export class SalvarPontosUseCase {
