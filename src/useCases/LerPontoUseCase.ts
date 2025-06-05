@@ -1,4 +1,5 @@
 import { Pontos, type IPonto } from '../models/pontos.model'
+import { PontoNotFoundError } from './errors/ponto-notfound.error'
 
 interface LerPontoUseCaseRequest {
 	id: string
@@ -15,7 +16,9 @@ export class LerPontoUseCase {
 		id,
 	}: LerPontoUseCaseRequest): Promise<LerPontoUseCaseResponse> {
 		const ponto = await Pontos.findOne({ _id: id })
-		if (!ponto) throw new Error('Ponto não encontrado')
+		if (!ponto) {
+			throw new PontoNotFoundError()
+		}
 
 		return {
 			id: ponto._id,

@@ -1,5 +1,6 @@
 import type { IPonto } from '../models/pontos.model'
 import { Rotas } from '../models/rotas.model'
+import { RotaNotFoundError } from './errors/rota-notfound.error'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
@@ -120,7 +121,7 @@ export class CalcularMelhorRotaDeEntregaUseCase {
 		)
 
 		if (!rota) {
-			throw new Error('Conjunto de pontos não encontrado.')
+			throw new RotaNotFoundError()
 		}
 
 		let melhorRota: string[] = []

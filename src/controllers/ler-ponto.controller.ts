@@ -1,8 +1,9 @@
 import type { RequestHandler } from 'express'
 import { validationResult } from 'express-validator'
 import { LerPontoUseCase } from '../useCases/LerPontoUseCase'
+import { PontoNotFoundError } from '../useCases/errors/ponto-notfound.error'
 
-export const lerPontoController: RequestHandler = async (req, res) => {
+export const lerPontoController: RequestHandler = async (req, res, next) => {
 	const errors = validationResult(req)
 	if (!errors.isEmpty()) {
 		res.status(400).json({ errors: errors.array() })
@@ -16,9 +17,10 @@ export const lerPontoController: RequestHandler = async (req, res) => {
 		})
 		res.status(200).json(response)
 	} catch (error) {
-		if (error) {
-			res.status(404).json({ error: 'Ponto de entrega não encontrado.' })
+		if (error instanceof PontoNotFoundError) {
+			res.status(404).json({ error: error.message })
 			return
 		}
+		next(error)
 	}
 }
