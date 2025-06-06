@@ -5,10 +5,10 @@ import type { IPonto } from '../../models/pontos.model'
 export class MongooseRotasRepository implements IRotasRepository {
 	findByIdWithRefs(
 		id: string,
-	): Promise<(IRota & { pontos: IPonto['_id'][] }) | null> {
+	): Promise<(IRota & { pontos: IPonto[] }) | null> {
 		return Rotas.findById(id)
 			.populate<{ pontos: IPonto[] }>('pontos')
-			.lean<IRota & { pontos: IPonto['_id'][] }>()
+			.lean<IRota & { pontos: IPonto[] }>()
 	}
 	create(pontos: IPonto[]): Promise<IRota> {
 		return Rotas.insertOne({ pontos: pontos.map((ponto) => ponto._id) })
