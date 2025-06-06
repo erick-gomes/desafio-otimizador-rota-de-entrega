@@ -1,10 +1,12 @@
-import type { PontoDeEntregaDTO } from './PontoDeEntregaDTO'
+import type { IPonto } from '../models/pontos.model'
+import { RotaNotFoundError } from './errors/rota-notfound.error'
+import type { IRotasRepository } from '../repositories/IRotasRepository'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
 interface calcularDistanciaRequest {
-	primeiroPontoDeEntrega: PontoDeEntregaDTO
-	segundoPontoDeEntrega: PontoDeEntregaDTO
+	primeiroPontoDeEntrega: IPonto
+	segundoPontoDeEntrega: IPonto
 }
 
 interface calcularDistanciaResponse {
@@ -13,50 +15,54 @@ interface calcularDistanciaResponse {
 
 interface calcularMelhorRotaParaPontoInicialRequest {
 	id: string
+	pontosDeEntrega: IPonto[]
 }
 
 interface calcularMelhorRotaParaPontoInicialResponse {
 	melhorRota: string[]
 	distanciaTotal: number
 }
-
+interface CalcularMelhorRotaDeEntregaUseCaseRequest {
+	id: string
+}
 interface CalcularMelhorRotaDeEntregaUseCaseResponse {
 	ordemRota: string[]
 	distanciaTotal: number
 }
 
 export class CalcularMelhorRotaDeEntregaUseCase {
-	constructor(private pontosDeEntrega: PontoDeEntregaDTO[]) {}
-
-	private calcularDistanciasEntrePontos(): calcularDistanciasEntrePontosResponse {
+	constructor(private rotasRepository: IRotasRepository) {}
+	private calcularDistanciasEntrePontos(
+		pontosDeEntrega: IPonto[],
+	): calcularDistanciasEntrePontosResponse {
 		const matrizDeDistanciaEntrePontos: calcularDistanciasEntrePontosResponse =
 			new Map()
-		for (const pontoDeEntrega of this.pontosDeEntrega) {
+		for (const pontoDeEntrega of pontosDeEntrega) {
 			matrizDeDistanciaEntrePontos.set(
-				pontoDeEntrega.id,
+				pontoDeEntrega._id.toString(),
 				new Map<string, number>(),
 			)
 		}
-		for (let i = 0; i < this.pontosDeEntrega.length; i++) {
-			for (let j = i + 1; j < this.pontosDeEntrega.length; j++) {
-				const primeiroPontoDeEntrega = this.pontosDeEntrega[i]
-				const segundoPontoDeEntrega = this.pontosDeEntrega[j]
+		for (let i = 0; i < pontosDeEntrega.length; i++) {
+			for (let j = i + 1; j < pontosDeEntrega.length; j++) {
+				const primeiroPontoDeEntrega = pontosDeEntrega[i]
+				const segundoPontoDeEntrega = pontosDeEntrega[j]
 				const { distancia } = this.calcularDistancia({
 					primeiroPontoDeEntrega,
 					segundoPontoDeEntrega,
 				})
 				matrizDeDistanciaEntrePontos
-					.get(primeiroPontoDeEntrega.id)
-					?.set(segundoPontoDeEntrega.id, distancia)
+					.get(primeiroPontoDeEntrega._id.toString())
+					?.set(segundoPontoDeEntrega._id.toString(), distancia)
 				matrizDeDistanciaEntrePontos
-					.get(segundoPontoDeEntrega.id)
-					?.set(primeiroPontoDeEntrega.id, distancia)
+					.get(segundoPontoDeEntrega._id.toString())
+					?.set(primeiroPontoDeEntrega._id.toString(), distancia)
 			}
 		}
 		return matrizDeDistanciaEntrePontos
 	}
 
-	private calcularDistancia({
+	public calcularDistancia({
 		primeiroPontoDeEntrega,
 		segundoPontoDeEntrega,
 	}: calcularDistanciaRequest): calcularDistanciaResponse {
@@ -68,8 +74,10 @@ export class CalcularMelhorRotaDeEntregaUseCase {
 	}
 	private calcularMelhorRotaParaPontoInicial({
 		id,
+		pontosDeEntrega,
 	}: calcularMelhorRotaParaPontoInicialRequest): calcularMelhorRotaParaPontoInicialResponse {
-		const distanciaEntrePontos = this.calcularDistanciasEntrePontos()
+		const distanciaEntrePontos =
+			this.calcularDistanciasEntrePontos(pontosDeEntrega)
 		const pontosVisitados = new Set<string>()
 		const melhorRota: string[] = []
 		let distanciaTotal = 0
@@ -99,20 +107,31 @@ export class CalcularMelhorRotaDeEntregaUseCase {
 
 			pontoAtualId = menorVizinhoId
 			distanciaTotal += menorDistancia
-		} while (pontosVisitados.size < this.pontosDeEntrega.length)
+		} while (pontosVisitados.size < pontosDeEntrega.length)
 		return {
 			melhorRota,
 			distanciaTotal,
 		}
 	}
 
-	async execute(): Promise<CalcularMelhorRotaDeEntregaUseCaseResponse> {
+	async execute({
+		id,
+	}: CalcularMelhorRotaDeEntregaUseCaseRequest): Promise<CalcularMelhorRotaDeEntregaUseCaseResponse> {
+		const rota = await this.rotasRepository.findByIdWithRefs(id)
+
+		if (!rota) {
+			throw new RotaNotFoundError()
+		}
+
 		let melhorRota: string[] = []
 		let menorDistanciaTotal = Number.POSITIVE_INFINITY
 
-		for (const { id } of this.pontosDeEntrega) {
+		for (const { _id } of rota.pontos) {
 			const { melhorRota: ordemRota, distanciaTotal } =
-				this.calcularMelhorRotaParaPontoInicial({ id })
+				this.calcularMelhorRotaParaPontoInicial({
+					id: _id.toString(),
+					pontosDeEntrega: rota.pontos,
+				})
 			if (distanciaTotal < menorDistanciaTotal) {
 				menorDistanciaTotal = distanciaTotal
 				melhorRota = ordemRota
