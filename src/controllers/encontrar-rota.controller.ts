@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express'
 import { validationResult } from 'express-validator'
 import { CalcularMelhorRotaDeEntregaUseCase } from '../useCases/CalcularMelhorRotaDeEntregaUseCase'
 import { RotaNotFoundError } from '../useCases/errors/rota-notfound.error'
+import { MongooseRotasRepository } from '../repositories/mongoose/MongooseRotasRepository'
 
 export const encontrarRotaController: RequestHandler = async (
 	req,
@@ -16,7 +17,9 @@ export const encontrarRotaController: RequestHandler = async (
 	try {
 		const { id } = req.params
 		const calcularMelhorRotaUseCase =
-			new CalcularMelhorRotaDeEntregaUseCase()
+			new CalcularMelhorRotaDeEntregaUseCase(
+				new MongooseRotasRepository(),
+			)
 		const { ordemRota, distanciaTotal } =
 			await calcularMelhorRotaUseCase.execute({
 				id,

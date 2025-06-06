@@ -2,6 +2,7 @@ import type { RequestHandler } from 'express'
 import { validationResult } from 'express-validator'
 import { LerPontoUseCase } from '../useCases/LerPontoUseCase'
 import { PontoNotFoundError } from '../useCases/errors/ponto-notfound.error'
+import { MongoosePontosRepository } from '../repositories/mongoose/MongoosePontosRepository'
 
 export const lerPontoController: RequestHandler = async (req, res, next) => {
 	const errors = validationResult(req)
@@ -11,7 +12,7 @@ export const lerPontoController: RequestHandler = async (req, res, next) => {
 	}
 	try {
 		const { id } = req.params
-		const useCase = new LerPontoUseCase()
+		const useCase = new LerPontoUseCase(new MongoosePontosRepository())
 		const response = await useCase.execute({
 			id,
 		})

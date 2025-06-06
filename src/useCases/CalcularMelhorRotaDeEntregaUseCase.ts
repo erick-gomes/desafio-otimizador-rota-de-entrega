@@ -1,6 +1,6 @@
 import type { IPonto } from '../models/pontos.model'
-import { Rotas } from '../models/rotas.model'
 import { RotaNotFoundError } from './errors/rota-notfound.error'
+import type { IRotasRepository } from '../repositories/IRotasRepository'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
@@ -31,6 +31,7 @@ interface CalcularMelhorRotaDeEntregaUseCaseResponse {
 }
 
 export class CalcularMelhorRotaDeEntregaUseCase {
+	constructor(private rotasRepository: IRotasRepository) {}
 	private calcularDistanciasEntrePontos(
 		pontosDeEntrega: IPonto[],
 	): calcularDistanciasEntrePontosResponse {
@@ -116,9 +117,7 @@ export class CalcularMelhorRotaDeEntregaUseCase {
 	async execute({
 		id,
 	}: CalcularMelhorRotaDeEntregaUseCaseRequest): Promise<CalcularMelhorRotaDeEntregaUseCaseResponse> {
-		const rota = await Rotas.findById(id).populate<{ pontos: IPonto[] }>(
-			'pontos',
-		)
+		const rota = await this.rotasRepository.findByIdWithRefs(id)
 
 		if (!rota) {
 			throw new RotaNotFoundError()

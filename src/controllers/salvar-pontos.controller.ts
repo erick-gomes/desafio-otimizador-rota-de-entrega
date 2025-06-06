@@ -1,8 +1,8 @@
 import type { RequestHandler } from 'express'
 import { validationResult } from 'express-validator'
-import { Rotas } from '../models/rotas.model'
-import { Pontos } from '../models/pontos.model'
 import { SalvarPontosUseCase } from '../useCases/SalvarPontosUseCase'
+import { MongoosePontosRepository } from '../repositories/mongoose/MongoosePontosRepository'
+import { MongooseRotasRepository } from '../repositories/mongoose/MongooseRotasRepository'
 
 export const salvarPontosController: RequestHandler = async (
 	req,
@@ -15,7 +15,10 @@ export const salvarPontosController: RequestHandler = async (
 		return
 	}
 	try {
-		const salvarPontosUseCase = new SalvarPontosUseCase()
+		const salvarPontosUseCase = new SalvarPontosUseCase(
+			new MongoosePontosRepository(),
+			new MongooseRotasRepository(),
+		)
 		const { id, ids } = await salvarPontosUseCase.execute({
 			pontos: req.body,
 		})

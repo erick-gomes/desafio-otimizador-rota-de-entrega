@@ -1,5 +1,6 @@
-import { Pontos, type IPonto } from '../models/pontos.model'
+import type { IPonto } from '../models/pontos.model'
 import { PontoNotFoundError } from './errors/ponto-notfound.error'
+import type { IPontosRepository } from '../repositories/IPontosRepository'
 
 interface LerPontoUseCaseRequest {
 	id: string
@@ -12,10 +13,11 @@ interface LerPontoUseCaseResponse {
 }
 
 export class LerPontoUseCase {
+	constructor(private pontosRepository: IPontosRepository) {}
 	async execute({
 		id,
 	}: LerPontoUseCaseRequest): Promise<LerPontoUseCaseResponse> {
-		const ponto = await Pontos.findOne({ _id: id })
+		const ponto = await this.pontosRepository.findById(id)
 		if (!ponto) {
 			throw new PontoNotFoundError()
 		}
