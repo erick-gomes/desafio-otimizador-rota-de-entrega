@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
-import { PontosModule } from './pontos/pontos.module'
-import { RotasModule } from './rotas/rotas.module'
+import { PontoModule } from './ponto/ponto.module'
+import { RotaModule } from './rotas/rota.module'
 import { MongooseModule } from '@nestjs/mongoose'
 
 @Module({
@@ -8,8 +8,8 @@ import { MongooseModule } from '@nestjs/mongoose'
 		MongooseModule.forRoot(
 			'mongodb+srv://erickgomesdeveloper:RiLpnT5qgbTjqJj0@cluster0.5joisme.mongodb.net/desafio_otimizador_rotas?retryWrites=true&w=majority&appName=Cluster0',
 		),
-		PontosModule,
-		RotasModule,
+		PontoModule,
+		RotaModule,
 	],
 })
 export class AppModule {}
