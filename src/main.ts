@@ -3,7 +3,17 @@ import express from 'express'
 import { pontosRouter } from './routes/pontos.routes'
 import { rotaRouter } from './routes/rota.routes'
 import type { ErrorRequestHandler } from 'express'
+import { NestFactory } from '@nestjs/core'
+import { AppModule } from './app.module'
 
+async function bootstrap() {
+	const app = await NestFactory.create(AppModule)
+	app.listen(3000, () => {
+		console.log('Servidor rodando na porta 3000')
+	})
+}
+bootstrap()
+/* 
 const app = express()
 
 app.use(express.json())
@@ -21,4 +31,4 @@ connectDB().then(() => {
 	app.listen(3000, () => {
 		console.log('Servidor rodando na porta 3000')
 	})
-})
+}) */
