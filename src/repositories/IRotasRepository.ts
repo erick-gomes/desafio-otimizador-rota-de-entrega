@@ -1,7 +1,7 @@
-import type { IPonto } from '../models/pontos.model'
-import type { IRota } from '../models/rotas.model'
+import { Ponto } from 'src/ponto/ponto.entity'
+import { Rota } from 'src/rota/rota.entity'
 
 export interface IRotasRepository {
-	findByIdWithRefs(id: string): Promise<(IRota & { pontos: IPonto[] }) | null>
-	create(pontos: IPonto[]): Promise<IRota>
+	findByIdWithRefs(id: string): Promise<(Rota & { pontos: Ponto[] }) | null>
+	create(pontos: Ponto[]): Promise<Rota>
 }

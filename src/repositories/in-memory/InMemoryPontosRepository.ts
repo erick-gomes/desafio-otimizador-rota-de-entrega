@@ -1,4 +1,4 @@
-import type { IPonto } from '../../models/pontos.model'
+/* import type { IPonto } from '../../models/pontos.model'
 import type { IPontosRepository } from '../IPontosRepository'
 
 export class InMemoryPontosRepository implements IPontosRepository {
@@ -16,3 +16,4 @@ export class InMemoryPontosRepository implements IPontosRepository {
 		return Promise.resolve(pontos)
 	}
 }
+ */

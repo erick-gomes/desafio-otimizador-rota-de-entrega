@@ -1,16 +1,22 @@
+import { Injectable } from '@nestjs/common'
 import type { IRotasRepository } from '../IRotasRepository'
-import { type IRota, Rotas } from '../../models/rotas.model'
-import type { IPonto } from '../../models/pontos.model'
+import { InjectModel } from '@nestjs/mongoose'
+import { Model } from 'mongoose'
+import { Ponto } from 'src/ponto/ponto.entity'
+import { Rota } from 'src/rota/rota.entity'
 
+@Injectable()
 export class MongooseRotasRepository implements IRotasRepository {
-	findByIdWithRefs(
-		id: string,
-	): Promise<(IRota & { pontos: IPonto[] }) | null> {
-		return Rotas.findById(id)
-			.populate<{ pontos: IPonto[] }>('pontos')
-			.lean<IRota & { pontos: IPonto[] }>()
+	constructor(@InjectModel(Rota.name) private rotaModel: Model<Rota>) {}
+	findByIdWithRefs(id: string): Promise<(Rota & { pontos: Ponto[] }) | null> {
+		return this.rotaModel
+			.findById(id)
+			.populate<{ pontos: Ponto[] }>('pontos')
+			.lean<Rota & { pontos: Ponto[] }>()
 	}
-	create(pontos: IPonto[]): Promise<IRota> {
-		return Rotas.insertOne({ pontos: pontos.map((ponto) => ponto._id) })
+	create(pontos: Ponto[]): Promise<Rota> {
+		return this.rotaModel.insertOne({
+			pontos: pontos.map((ponto) => ponto._id)
+		})
 	}
 }

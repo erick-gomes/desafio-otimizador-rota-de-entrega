@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express'
+/* import type { RequestHandler } from 'express'
 import { validationResult } from 'express-validator'
 import { SalvarPontosUseCase } from '../useCases/SalvarPontosUseCase'
 import { MongoosePontosRepository } from '../repositories/mongoose/MongoosePontosRepository'
@@ -31,3 +31,4 @@ export const salvarPontosController: RequestHandler = async (
 		next(error)
 	}
 }
+ */

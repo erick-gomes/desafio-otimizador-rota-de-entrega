@@ -1,6 +1,6 @@
-import type { IPonto } from '../models/pontos.model'
+import type { Ponto } from '../ponto/ponto.entity'
 
 export interface IPontosRepository {
-	findById(id: string): Promise<IPonto | null>
-	createMany(pontos: IPonto[]): Promise<IPonto[]>
+	findById(id: string): Promise<Ponto | null>
+	createMany(pontos: Ponto[]): Promise<Ponto[]>
 }

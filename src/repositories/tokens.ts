@@ -1,0 +1,2 @@
+export const PONTOS_REPOSITORY = Symbol('PONTOS_REPOSITORY')
+export const ROTAS_REPOSITORY = Symbol('ROTAS_REPOSITORY')

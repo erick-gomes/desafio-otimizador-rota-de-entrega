@@ -1,4 +1,4 @@
-import type { IPonto } from '../models/pontos.model'
+/* import type { IPonto } from '../models/pontos.model'
 import { RotaNotFoundError } from './errors/rota-notfound.error'
 import type { IRotasRepository } from '../repositories/IRotasRepository'
 
@@ -144,3 +144,4 @@ export class CalcularMelhorRotaDeEntregaUseCase {
 		}
 	}
 }
+ */

@@ -1,4 +1,4 @@
-import { Router } from 'express'
+/* import { Router } from 'express'
 import { lerPontoController } from '../controllers/ler-ponto.controller'
 import { salvarPontosController } from '../controllers/salvar-pontos.controller'
 import { body, param } from 'express-validator'
@@ -30,3 +30,4 @@ const validarBuscaPonto = [
 router.get('/pontos/:id', validarBuscaPonto, lerPontoController)
 
 export { router as pontosRouter }
+ */

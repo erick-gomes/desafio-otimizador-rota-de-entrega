@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express'
+/* import type { RequestHandler } from 'express'
 import { validationResult } from 'express-validator'
 import { LerPontoUseCase } from '../useCases/LerPontoUseCase'
 import { PontoNotFoundError } from '../useCases/errors/ponto-notfound.error'
@@ -25,3 +25,4 @@ export const lerPontoController: RequestHandler = async (req, res, next) => {
 		next(error)
 	}
 }
+ */

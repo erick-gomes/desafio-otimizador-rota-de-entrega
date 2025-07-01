@@ -1,4 +1,4 @@
-import type { RequestHandler } from 'express'
+/* import type { RequestHandler } from 'express'
 import { validationResult } from 'express-validator'
 import { CalcularMelhorRotaDeEntregaUseCase } from '../useCases/CalcularMelhorRotaDeEntregaUseCase'
 import { RotaNotFoundError } from '../useCases/errors/rota-notfound.error'
@@ -39,3 +39,4 @@ export const encontrarRotaController: RequestHandler = async (
 		next(error)
 	}
 }
+ */

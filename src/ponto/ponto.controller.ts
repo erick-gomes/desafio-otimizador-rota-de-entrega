@@ -1,23 +1,22 @@
-import { Controller, Get, NotFoundException, Param } from '@nestjs/common'
-import { MongoosePontosRepository } from 'src/repositories/mongoose/MongoosePontosRepository'
+import { Controller, Get, NotFoundException, Param, Post } from '@nestjs/common'
 import { PontoNotFoundError } from 'src/useCases/errors/ponto-notfound.error'
-import { LerPontoUseCase } from 'src/useCases/LerPontoUseCase'
+import { PontoService } from './ponto.service'
 
 @Controller('pontos')
 export class PontoController {
+	constructor(private pontoService: PontoService) {}
 	@Get(':id')
 	async lerPonto(@Param('id') id: string) {
 		try {
-			const useCase = new LerPontoUseCase(new MongoosePontosRepository())
-			const response = await useCase.execute({
-				id,
+			const response = await this.pontoService.lerPonto({
+				id
 			})
 			return {
 				ponto: {
 					id: response.id,
 					x: response.x,
-					y: response.y,
-				},
+					y: response.y
+				}
 			}
 		} catch (error) {
 			if (error instanceof PontoNotFoundError) {
@@ -25,4 +24,6 @@ export class PontoController {
 			}
 		}
 	}
+	@Post()
+	async salvarPontos() {}
 }

@@ -1,4 +1,4 @@
-import { Types } from 'mongoose'
+/* import { Types } from 'mongoose'
 import type { IRota } from '../../models/rotas.model'
 import type { IRotasRepository } from '../IRotasRepository'
 import type { IPonto } from '../../models/pontos.model'
@@ -23,3 +23,4 @@ export class InMemoryRotasRepository implements IRotasRepository {
 		})
 	}
 }
+ */
