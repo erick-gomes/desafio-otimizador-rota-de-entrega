@@ -4,11 +4,14 @@ import {
 	Get,
 	NotFoundException,
 	Param,
-	Post
+	ParseArrayPipe,
+	Post,
+	UsePipes
 } from '@nestjs/common'
 import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
 import { PontoService } from './pontos.service'
-import { Ponto } from './pontos.entity'
+import { CreatePontoDto } from './dtos/create.dto'
+import { ArrayMinSizePipe } from './pipes/array-min-size.pipe'
 
 @Controller('pontos')
 export class PontosController {
@@ -32,10 +35,18 @@ export class PontosController {
 			}
 		}
 	}
+	@UsePipes(
+		new ArrayMinSizePipe(1),
+		new ParseArrayPipe({
+			whitelist: true,
+			forbidNonWhitelisted: true,
+			items: CreatePontoDto
+		})
+	)
 	@Post()
-	async salvarPontos(@Body() pontos: any) {
+	async salvarPontos(@Body() body: CreatePontoDto[]) {
 		const { id, ids } = await this.pontoService.salvarPontos({
-			pontos: pontos as Ponto[]
+			pontos: body
 		})
 		return {
 			message: 'Pontos cadastrados com sucesso.',

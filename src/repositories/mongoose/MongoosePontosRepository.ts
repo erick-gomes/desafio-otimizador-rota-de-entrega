@@ -3,6 +3,7 @@ import type { IPontosRepository } from '../IPontosRepository'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
 import { Injectable } from '@nestjs/common'
+import { CreatePontoDto } from 'src/app/pontos/dtos/create.dto'
 
 @Injectable()
 export class MongoosePontosRepository implements IPontosRepository {
@@ -10,7 +11,7 @@ export class MongoosePontosRepository implements IPontosRepository {
 	findById(id: string) {
 		return this.pontoModel.findOne({ _id: id })
 	}
-	createMany(pontos: Ponto[]) {
+	createMany(pontos: CreatePontoDto[]) {
 		return this.pontoModel.insertMany(pontos)
 	}
 }

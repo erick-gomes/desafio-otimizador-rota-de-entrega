@@ -5,6 +5,7 @@ import { Ponto } from './pontos.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { Rota } from 'src/app/rotas/rotas.entity'
 import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
+import { CreatePontoDto } from './dtos/create.dto'
 
 interface LerPontoUseCaseRequest {
 	id: string
@@ -17,7 +18,7 @@ interface LerPontoUseCaseResponse {
 }
 
 interface SalvarPontosUseCaseRequest {
-	pontos: Ponto[]
+	pontos: CreatePontoDto[]
 }
 interface SalvarPontosUseCaseResponse {
 	id: Rota['_id']
