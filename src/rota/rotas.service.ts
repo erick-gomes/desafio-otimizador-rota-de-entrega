@@ -2,7 +2,7 @@ import { Inject, Injectable } from '@nestjs/common'
 import { Ponto } from 'src/pontos/ponto.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { ROTAS_REPOSITORY } from 'src/repositories/tokens'
-import { RotaNotFoundError } from 'src/useCases/errors/rota-notfound.error'
+import { RotaNotFoundError } from 'src/errors/rota-notfound.error'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 

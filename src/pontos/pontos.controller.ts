@@ -1,6 +1,14 @@
-import { Controller, Get, NotFoundException, Param, Post } from '@nestjs/common'
-import { PontoNotFoundError } from 'src/useCases/errors/ponto-notfound.error'
+import {
+	Body,
+	Controller,
+	Get,
+	NotFoundException,
+	Param,
+	Post
+} from '@nestjs/common'
+import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
 import { PontoService } from './pontos.service'
+import { Ponto } from './ponto.entity'
 
 @Controller('pontos')
 export class PontosController {
@@ -25,5 +33,14 @@ export class PontosController {
 		}
 	}
 	@Post()
-	async salvarPontos() {}
+	async salvarPontos(@Body() pontos: any) {
+		const { id, ids } = await this.pontoService.salvarPontos({
+			pontos: pontos as Ponto[]
+		})
+		return {
+			message: 'Pontos cadastrados com sucesso.',
+			id,
+			ids
+		}
+	}
 }

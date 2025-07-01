@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common'
 import type { IPontosRepository } from 'src/repositories/IPontosRepository'
-import { PontoNotFoundError } from 'src/useCases/errors/ponto-notfound.error'
+import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
 import { Ponto } from './ponto.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { Rota } from 'src/rota/rota.entity'
