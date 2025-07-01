@@ -1,12 +1,12 @@
 import { Test, type TestingModule } from '@nestjs/testing'
-import { PontoController } from './ponto.controller'
+import { PontoController } from './pontos.controller'
 
 describe('PontosController', () => {
 	let controller: PontoController
 
 	beforeEach(async () => {
 		const module: TestingModule = await Test.createTestingModule({
-			controllers: [PontoController],
+			controllers: [PontoController]
 		}).compile()
 
 		controller = module.get<PontoController>(PontoController)

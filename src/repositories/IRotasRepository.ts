@@ -1,4 +1,4 @@
-import { Ponto } from 'src/ponto/ponto.entity'
+import { Ponto } from 'src/pontos/ponto.entity'
 import { Rota } from 'src/rota/rota.entity'
 
 export interface IRotasRepository {

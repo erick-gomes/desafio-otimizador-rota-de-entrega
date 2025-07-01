@@ -1,4 +1,4 @@
-import { Ponto } from 'src/ponto/ponto.entity'
+import { Ponto } from 'src/pontos/ponto.entity'
 import type { IPontosRepository } from '../IPontosRepository'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'

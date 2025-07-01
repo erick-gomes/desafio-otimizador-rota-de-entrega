@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
-import { PontoController } from './ponto.controller'
-import { PontoService } from './ponto.service'
+import { PontosController } from './pontos.controller'
+import { PontoService } from './pontos.service'
 import { MongooseModule } from '@nestjs/mongoose'
 import { Ponto, PontoSchema } from './ponto.entity'
 import { MongoosePontosRepository } from 'src/repositories/mongoose/MongoosePontosRepository'
@@ -15,7 +15,7 @@ import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
 			{ name: Rota.name, schema: RotaSchema }
 		])
 	],
-	controllers: [PontoController],
+	controllers: [PontosController],
 	providers: [
 		PontoService,
 		{

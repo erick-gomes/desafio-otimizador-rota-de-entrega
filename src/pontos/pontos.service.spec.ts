@@ -1,12 +1,12 @@
 import { Test, type TestingModule } from '@nestjs/testing'
-import { PontoService } from './ponto.service'
+import { PontoService } from './pontos.service'
 
 describe('PontosService', () => {
 	let service: PontoService
 
 	beforeEach(async () => {
 		const module: TestingModule = await Test.createTestingModule({
-			providers: [PontoService],
+			providers: [PontoService]
 		}).compile()
 
 		service = module.get<PontoService>(PontoService)

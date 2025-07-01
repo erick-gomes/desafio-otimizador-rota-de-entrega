@@ -1,9 +1,9 @@
 import { Controller, Get, NotFoundException, Param, Post } from '@nestjs/common'
 import { PontoNotFoundError } from 'src/useCases/errors/ponto-notfound.error'
-import { PontoService } from './ponto.service'
+import { PontoService } from './pontos.service'
 
 @Controller('pontos')
-export class PontoController {
+export class PontosController {
 	constructor(private pontoService: PontoService) {}
 	@Get(':id')
 	async lerPonto(@Param('id') id: string) {
