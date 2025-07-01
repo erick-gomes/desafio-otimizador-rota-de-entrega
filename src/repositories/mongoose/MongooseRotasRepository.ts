@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common'
 import type { IRotasRepository } from '../IRotasRepository'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
-import { Ponto } from 'src/pontos/ponto.entity'
-import { Rota } from 'src/rota/rota.entity'
+import { Ponto } from 'src/app/pontos/pontos.entity'
+import { Rota } from 'src/app/rotas/rotas.entity'
 
 @Injectable()
 export class MongooseRotasRepository implements IRotasRepository {

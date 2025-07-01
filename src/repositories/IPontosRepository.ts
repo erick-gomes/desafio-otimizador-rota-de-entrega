@@ -1,4 +1,4 @@
-import type { Ponto } from '../pontos/ponto.entity'
+import type { Ponto } from '../app/pontos/pontos.entity'
 
 export interface IPontosRepository {
 	findById(id: string): Promise<Ponto | null>

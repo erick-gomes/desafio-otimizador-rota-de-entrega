@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common'
-import { RotaController } from './rota.controller'
+import { RotaController } from './rotas.controller'
 import { RotaService } from './rotas.service'
 import { ROTAS_REPOSITORY } from 'src/repositories/tokens'
 import { MongooseRotasRepository } from 'src/repositories/mongoose/MongooseRotasRepository'
 import { MongooseModule } from '@nestjs/mongoose'
-import { Rota, RotaSchema } from './rota.entity'
+import { Rota, RotaSchema } from './rotas.entity'
 
 @Module({
 	controllers: [RotaController],

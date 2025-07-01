@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 import { PontoModule } from './pontos/pontos.module'
-import { RotaModule } from './rota/rota.module'
+import { RotaModule } from './rotas/rotas.module'
 import { MongooseModule } from '@nestjs/mongoose'
 
 @Module({

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { Ponto } from 'src/pontos/ponto.entity'
+import { Ponto } from 'src/app/pontos/pontos.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { ROTAS_REPOSITORY } from 'src/repositories/tokens'
 import { RotaNotFoundError } from 'src/errors/rota-notfound.error'

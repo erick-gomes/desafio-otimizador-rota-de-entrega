@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common'
 import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
 import { PontoService } from './pontos.service'
-import { Ponto } from './ponto.entity'
+import { Ponto } from './pontos.entity'
 
 @Controller('pontos')
 export class PontosController {

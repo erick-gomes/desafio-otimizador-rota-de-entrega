@@ -1,8 +1,8 @@
 import { Controller, Get, NotFoundException, Param } from '@nestjs/common'
-import { RotaService } from '../rota/rotas.service'
+import { RotaService } from './rotas.service'
 import { RotaNotFoundError } from 'src/errors/rota-notfound.error'
 
-@Controller('rota')
+@Controller('rotas')
 export class RotaController {
 	constructor(private rotaService: RotaService) {}
 	@Get(':id')

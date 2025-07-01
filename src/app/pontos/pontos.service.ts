@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common'
 import type { IPontosRepository } from 'src/repositories/IPontosRepository'
 import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
-import { Ponto } from './ponto.entity'
+import { Ponto } from './pontos.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
-import { Rota } from 'src/rota/rota.entity'
+import { Rota } from 'src/app/rotas/rotas.entity'
 import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
 
 interface LerPontoUseCaseRequest {
