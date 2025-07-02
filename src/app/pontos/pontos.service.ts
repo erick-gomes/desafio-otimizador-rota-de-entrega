@@ -5,7 +5,7 @@ import { Ponto } from './pontos.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { Rota } from 'src/app/rotas/rotas.entity'
 import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
-import { CreatePontoDto } from './dtos/create.dto'
+import { CreatePontoDto } from './dtos/create-ponto.dto'
 
 interface LerPontoUseCaseRequest {
 	id: string

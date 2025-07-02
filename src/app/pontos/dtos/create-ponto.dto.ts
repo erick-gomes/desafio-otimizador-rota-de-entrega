@@ -1,11 +1,11 @@
 import { IsDefined, IsNumber } from 'class-validator'
 
 export class CreatePontoDto {
-	@IsDefined()
 	@IsNumber()
+	@IsDefined()
 	x: number
 
-	@IsDefined()
 	@IsNumber()
+	@IsDefined()
 	y: number
 }

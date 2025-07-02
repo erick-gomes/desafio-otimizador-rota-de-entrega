@@ -1,4 +1,4 @@
-import { CreatePontoDto } from 'src/app/pontos/dtos/create.dto'
+import { CreatePontoDto } from 'src/app/pontos/dtos/create-ponto.dto'
 import type { Ponto } from '../app/pontos/pontos.entity'
 
 export interface IPontosRepository {

@@ -3,7 +3,7 @@ import type { IPontosRepository } from '../IPontosRepository'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
 import { Injectable } from '@nestjs/common'
-import { CreatePontoDto } from 'src/app/pontos/dtos/create.dto'
+import { CreatePontoDto } from 'src/app/pontos/dtos/create-ponto.dto'
 
 @Injectable()
 export class MongoosePontosRepository implements IPontosRepository {

@@ -10,15 +10,17 @@ import {
 } from '@nestjs/common'
 import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
 import { PontoService } from './pontos.service'
-import { CreatePontoDto } from './dtos/create.dto'
+import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { ArrayMinSizePipe } from './pipes/array-min-size.pipe'
+import { LerPontoDto } from './dtos/get-ponto.dto'
 
 @Controller('pontos')
 export class PontosController {
 	constructor(private pontoService: PontoService) {}
 	@Get(':id')
-	async lerPonto(@Param('id') id: string) {
+	async lerPonto(@Param() params: LerPontoDto) {
 		try {
+			const { id } = params
 			const response = await this.pontoService.lerPonto({
 				id
 			})
