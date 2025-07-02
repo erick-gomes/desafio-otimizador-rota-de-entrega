@@ -127,6 +127,14 @@ export class RotaService {
 			throw new NotFoundException(new RotaNotFoundError().message)
 		}
 
+		const rotaExistente = await this.rotaRepository.findById(id)
+		if (rotaExistente) {
+			return {
+				ordemRota: rotaExistente.ordemRota.map((pontoId) => pontoId.toString()),
+				distanciaTotal: rotaExistente.distanciaTotal
+			}
+		}
+
 		let melhorRota: string[] = []
 		let menorDistanciaTotal = Number.POSITIVE_INFINITY
 
@@ -145,9 +153,14 @@ export class RotaService {
 				melhorRota = ordemRota
 			}
 		}
-		return {
-			ordemRota: melhorRota,
+		const rotaInserida = await this.rotaRepository.create({
+			pontosId: new Types.ObjectId(id),
+			ordemRota: melhorRota.map((pontoId) => new Types.ObjectId(pontoId)),
 			distanciaTotal: menorDistanciaTotal
+		})
+		return {
+			ordemRota: rotaInserida.ordemRota.map((pontoId) => pontoId.toString()),
+			distanciaTotal: rotaInserida.distanciaTotal
 		}
 	}
 }

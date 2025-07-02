@@ -1,10 +1,10 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import type { IPontosRepository } from 'src/repositories/IPontosRepository'
 import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
-import { Rota } from 'src/app/rotas/rotas.entity'
 import { PONTOS_REPOSITORY } from 'src/repositories/tokens'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { Types } from 'mongoose'
+import { Pontos } from './pontos.entity'
 
 interface LerPontosUseCaseRequest {
 	id: string
@@ -19,8 +19,8 @@ interface SalvarPontosUseCaseRequest {
 	pontos: CreatePontoDto[]
 }
 interface SalvarPontosUseCaseResponse {
-	id: Rota['_id']
-	ids: Rota['pontos']
+	id: Pontos['_id']
+	ids: Array<Types.ObjectId>
 }
 
 @Injectable()
