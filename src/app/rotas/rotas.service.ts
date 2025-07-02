@@ -2,7 +2,6 @@ import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { Pontos } from 'src/app/pontos/pontos.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
-import { RotaNotFoundError } from 'src/errors/rota-notfound.error'
 import { IPontosRepository } from 'src/repositories/IPontosRepository'
 import { Types } from 'mongoose'
 
@@ -124,7 +123,7 @@ export class RotaService {
 		const conjuntoDePontos = await this.pontosRepository.findById(id)
 
 		if (!conjuntoDePontos) {
-			throw new NotFoundException(new RotaNotFoundError().message)
+			throw new NotFoundException('Conjunto de pontos não encontrado.')
 		}
 
 		const rotaExistente = await this.rotaRepository.findById(id)

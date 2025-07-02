@@ -1,6 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import type { IPontosRepository } from 'src/repositories/IPontosRepository'
-import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
 import { PONTOS_REPOSITORY } from 'src/repositories/tokens'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { Types } from 'mongoose'
@@ -34,7 +33,7 @@ export class PontoService {
 	}: LerPontosUseCaseRequest): Promise<LerPontosUseCaseResponse> {
 		const conjuntoDePontos = await this.pontoRepository.findById(id)
 		if (!conjuntoDePontos) {
-			throw new NotFoundException(new PontoNotFoundError().message)
+			throw new NotFoundException('Pontos de entrega não encontrado.')
 		}
 
 		return {
