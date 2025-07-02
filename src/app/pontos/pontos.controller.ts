@@ -4,6 +4,7 @@ import {
 	Get,
 	Param,
 	ParseArrayPipe,
+	// Patch,
 	Post,
 	UsePipes,
 	ValidationPipe
@@ -11,7 +12,7 @@ import {
 import { PontoService } from './pontos.service'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { ArrayMinSizePipe } from './pipes/array-min-size.pipe'
-import { LerPontoDto } from './dtos/get-ponto.dto'
+import { LerPontosDto } from './dtos/get-pontos.dto'
 
 @Controller('pontos')
 export class PontosController {
@@ -19,16 +20,15 @@ export class PontosController {
 
 	@UsePipes(new ValidationPipe())
 	@Get(':id')
-	async lerPonto(@Param() params: LerPontoDto) {
+	async lerPontos(@Param() params: LerPontosDto) {
 		const { id } = params
-		const response = await this.pontoService.lerPonto({
+		const conjuntoDePontos = await this.pontoService.lerPontos({
 			id
 		})
 		return {
-			ponto: {
-				id: response.id,
-				x: response.x,
-				y: response.y
+			pontos: {
+				id: conjuntoDePontos.id,
+				pontos: conjuntoDePontos.pontos
 			}
 		}
 	}
@@ -52,4 +52,16 @@ export class PontosController {
 			ids
 		}
 	}
+
+	/* @Patch()
+	async atualizarPontos(
+		@Param(new ValidationPipe()) id: string,
+		@Body(
+			new ParseArrayPipe({
+				whitelist: true,
+				forbidNonWhitelisted: true
+			})
+		)
+		body: any
+	) {} */
 }

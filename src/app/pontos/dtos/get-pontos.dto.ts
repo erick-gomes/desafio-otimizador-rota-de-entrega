@@ -1,6 +1,6 @@
 import { IsDefined, IsMongoId, IsString } from 'class-validator'
 
-export class LerPontoDto {
+export class LerPontosDto {
 	@IsMongoId()
 	@IsString()
 	@IsDefined()

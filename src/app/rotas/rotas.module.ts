@@ -1,20 +1,24 @@
 import { Module } from '@nestjs/common'
 import { RotaController } from './rotas.controller'
 import { RotaService } from './rotas.service'
-import { ROTAS_REPOSITORY } from 'src/repositories/tokens'
+import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
 import { MongooseRotasRepository } from 'src/repositories/mongoose/MongooseRotasRepository'
 import { MongooseModule } from '@nestjs/mongoose'
 import { Rota, RotaSchema } from './rotas.entity'
+import { MongoosePontosRepository } from 'src/repositories/mongoose/MongoosePontosRepository'
+import { Pontos, PontosSchema } from '../pontos/pontos.entity'
 
 @Module({
 	controllers: [RotaController],
 	providers: [
 		RotaService,
-		{ provide: ROTAS_REPOSITORY, useClass: MongooseRotasRepository }
+		{ provide: ROTAS_REPOSITORY, useClass: MongooseRotasRepository },
+		{ provide: PONTOS_REPOSITORY, useClass: MongoosePontosRepository }
 	],
 	imports: [
-		MongooseModule.forFeature([{ name: Rota.name, schema: RotaSchema }])
+		MongooseModule.forFeature([{ name: Rota.name, schema: RotaSchema }]),
+		MongooseModule.forFeature([{ name: Pontos.name, schema: PontosSchema }])
 	],
-	exports: [ROTAS_REPOSITORY]
+	exports: [ROTAS_REPOSITORY, PONTOS_REPOSITORY]
 })
 export class RotaModule {}

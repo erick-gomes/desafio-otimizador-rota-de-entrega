@@ -1,14 +1,16 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { Ponto } from 'src/app/pontos/pontos.entity'
+import { Pontos } from 'src/app/pontos/pontos.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
-import { ROTAS_REPOSITORY } from 'src/repositories/tokens'
+import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
 import { RotaNotFoundError } from 'src/errors/rota-notfound.error'
+import { IPontosRepository } from 'src/repositories/IPontosRepository'
+import { Types } from 'mongoose'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
 interface calcularDistanciaRequest {
-	primeiroPontoDeEntrega: Ponto
-	segundoPontoDeEntrega: Ponto
+	primeiroPontoDeEntrega: Pontos['pontos'][0]
+	segundoPontoDeEntrega: Pontos['pontos'][0]
 }
 
 interface calcularDistanciaResponse {
@@ -17,7 +19,7 @@ interface calcularDistanciaResponse {
 
 interface calcularMelhorRotaParaPontoInicialRequest {
 	id: string
-	pontosDeEntrega: Ponto[]
+	pontosDeEntrega: { _id: Types.ObjectId; x: number; y: number }[]
 }
 
 interface calcularMelhorRotaParaPontoInicialResponse {
@@ -35,10 +37,11 @@ interface CalcularMelhorRotaDeEntregaUseCaseResponse {
 @Injectable()
 export class RotaService {
 	constructor(
-		@Inject(ROTAS_REPOSITORY) private rotaRepository: IRotasRepository
+		@Inject(ROTAS_REPOSITORY) private rotaRepository: IRotasRepository,
+		@Inject(PONTOS_REPOSITORY) private pontosRepository: IPontosRepository
 	) {}
 	private calcularDistanciasEntrePontos(
-		pontosDeEntrega: Ponto[]
+		pontosDeEntrega: Pontos['pontos']
 	): calcularDistanciasEntrePontosResponse {
 		const matrizDeDistanciaEntrePontos: calcularDistanciasEntrePontosResponse =
 			new Map()
@@ -118,27 +121,30 @@ export class RotaService {
 	async calcularMelhorRotaDeEntrega({
 		id
 	}: CalcularMelhorRotaDeEntregaUseCaseRequest): Promise<CalcularMelhorRotaDeEntregaUseCaseResponse> {
-		const rota = await this.rotaRepository.findByIdWithRefs(id)
+		const conjuntoDePontos = await this.pontosRepository.findById(id)
 
-		if (!rota) {
+		if (!conjuntoDePontos) {
 			throw new NotFoundException(new RotaNotFoundError().message)
 		}
 
 		let melhorRota: string[] = []
 		let menorDistanciaTotal = Number.POSITIVE_INFINITY
 
-		for (const { _id } of rota.pontos) {
+		for (const { id } of conjuntoDePontos.pontos) {
 			const { melhorRota: ordemRota, distanciaTotal } =
 				this.calcularMelhorRotaParaPontoInicial({
-					id: _id.toString(),
-					pontosDeEntrega: rota.pontos
+					id: id.toString(),
+					pontosDeEntrega: conjuntoDePontos.pontos.map((ponto) => ({
+						_id: ponto.id,
+						x: ponto.x,
+						y: ponto.y
+					}))
 				})
 			if (distanciaTotal < menorDistanciaTotal) {
 				menorDistanciaTotal = distanciaTotal
 				melhorRota = ordemRota
 			}
 		}
-
 		return {
 			ordemRota: melhorRota,
 			distanciaTotal: menorDistanciaTotal

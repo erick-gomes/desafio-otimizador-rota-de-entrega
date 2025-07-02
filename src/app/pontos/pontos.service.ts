@@ -1,20 +1,18 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import type { IPontosRepository } from 'src/repositories/IPontosRepository'
 import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
-import { Ponto } from './pontos.entity'
-import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { Rota } from 'src/app/rotas/rotas.entity'
-import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
+import { PONTOS_REPOSITORY } from 'src/repositories/tokens'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
+import { Types } from 'mongoose'
 
-interface LerPontoUseCaseRequest {
+interface LerPontosUseCaseRequest {
 	id: string
 }
 
-interface LerPontoUseCaseResponse {
-	id: Ponto['_id']
-	x: Ponto['x']
-	y: Ponto['y']
+interface LerPontosUseCaseResponse {
+	id: string
+	pontos: { id: Types.ObjectId; x: number; y: number }[]
 }
 
 interface SalvarPontosUseCaseRequest {
@@ -29,32 +27,34 @@ interface SalvarPontosUseCaseResponse {
 export class PontoService {
 	constructor(
 		@Inject(PONTOS_REPOSITORY)
-		private readonly pontoRepository: IPontosRepository,
-		@Inject(ROTAS_REPOSITORY)
-		private readonly rotaRepository: IRotasRepository
+		private readonly pontoRepository: IPontosRepository
 	) {}
-	async lerPonto({
+	async lerPontos({
 		id
-	}: LerPontoUseCaseRequest): Promise<LerPontoUseCaseResponse> {
-		const ponto = await this.pontoRepository.findById(id)
-		if (!ponto) {
+	}: LerPontosUseCaseRequest): Promise<LerPontosUseCaseResponse> {
+		const conjuntoDePontos = await this.pontoRepository.findById(id)
+		if (!conjuntoDePontos) {
 			throw new NotFoundException(new PontoNotFoundError().message)
 		}
 
 		return {
-			id: ponto._id,
-			x: ponto.x,
-			y: ponto.y
+			id: String(conjuntoDePontos._id),
+			pontos: conjuntoDePontos.pontos
 		}
 	}
 	async salvarPontos({
 		pontos
 	}: SalvarPontosUseCaseRequest): Promise<SalvarPontosUseCaseResponse> {
-		const pontosInseridos = await this.pontoRepository.createMany(pontos)
-		const rota = await this.rotaRepository.create(pontosInseridos)
+		const pontosInseridos = await this.pontoRepository.create({
+			pontos: pontos.map((ponto) => ({
+				id: new Types.ObjectId(),
+				x: ponto.x,
+				y: ponto.y
+			}))
+		})
 		return {
-			id: rota._id,
-			ids: rota.pontos
+			id: pontosInseridos._id,
+			ids: pontosInseridos.pontos.map((ponto) => ponto.id)
 		}
 	}
 }
