@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common'
+import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { Ponto } from 'src/app/pontos/pontos.entity'
 import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { ROTAS_REPOSITORY } from 'src/repositories/tokens'
@@ -121,7 +121,7 @@ export class RotaService {
 		const rota = await this.rotaRepository.findByIdWithRefs(id)
 
 		if (!rota) {
-			throw new RotaNotFoundError()
+			throw new NotFoundException(new RotaNotFoundError().message)
 		}
 
 		let melhorRota: string[] = []

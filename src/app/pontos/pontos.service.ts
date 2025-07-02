@@ -1,4 +1,4 @@
-import { Inject, Injectable } from '@nestjs/common'
+import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import type { IPontosRepository } from 'src/repositories/IPontosRepository'
 import { PontoNotFoundError } from 'src/errors/ponto-notfound.error'
 import { Ponto } from './pontos.entity'
@@ -38,7 +38,7 @@ export class PontoService {
 	}: LerPontoUseCaseRequest): Promise<LerPontoUseCaseResponse> {
 		const ponto = await this.pontoRepository.findById(id)
 		if (!ponto) {
-			throw new PontoNotFoundError()
+			throw new NotFoundException(new PontoNotFoundError().message)
 		}
 
 		return {
