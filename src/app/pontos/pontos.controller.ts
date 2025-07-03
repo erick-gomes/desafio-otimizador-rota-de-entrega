@@ -6,6 +6,7 @@ import {
 	ParseArrayPipe,
 	Patch,
 	Post,
+	UseGuards,
 	UsePipes,
 	ValidationPipe
 } from '@nestjs/common'
@@ -14,6 +15,7 @@ import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { ArrayMinSizePipe } from './pipes/array-min-size.pipe'
 import { LerPontosDto } from './dtos/get-pontos.dto'
 import { PatchPontoDto, PatchPontosParamsDto } from './dtos/patch-pontos.dto'
+import { JwtAuthGuard } from '../token/jwt-auth.guard'
 
 @Controller('pontos')
 export class PontosController {
@@ -34,6 +36,7 @@ export class PontosController {
 		}
 	}
 
+	@UseGuards(JwtAuthGuard)
 	@UsePipes(
 		new ArrayMinSizePipe(1),
 		new ParseArrayPipe({
@@ -54,6 +57,7 @@ export class PontosController {
 		}
 	}
 
+	@UseGuards(JwtAuthGuard)
 	@Patch(':id')
 	async atualizarPontos(
 		@Param(new ValidationPipe()) params: PatchPontosParamsDto,

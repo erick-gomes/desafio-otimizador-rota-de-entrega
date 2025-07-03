@@ -7,13 +7,15 @@ import { MongoosePontosRepository } from 'src/repositories/mongoose/MongoosePont
 import { MongooseRotasRepository } from 'src/repositories/mongoose/MongooseRotasRepository'
 import { Rota, RotaSchema } from 'src/app/rotas/rotas.entity'
 import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
+import { TokenModule } from '../token/token.module'
 
 @Module({
 	imports: [
 		MongooseModule.forFeature([
 			{ name: Pontos.name, schema: PontosSchema },
 			{ name: Rota.name, schema: RotaSchema }
-		])
+		]),
+		TokenModule
 	],
 	controllers: [PontosController],
 	providers: [

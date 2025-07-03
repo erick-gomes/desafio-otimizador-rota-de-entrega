@@ -4,6 +4,7 @@ import { RotaModule } from './rotas/rotas.module'
 import { MongooseModule } from '@nestjs/mongoose'
 import { seconds, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler'
 import { APP_GUARD } from '@nestjs/core'
+import { TokenModule } from './token/token.module'
 
 @Module({
 	imports: [
@@ -13,11 +14,10 @@ import { APP_GUARD } from '@nestjs/core'
 				limit: 100
 			}
 		]),
-		MongooseModule.forRoot(
-			'mongodb+srv://erickgomesdeveloper:RiLpnT5qgbTjqJj0@cluster0.5joisme.mongodb.net/desafio_otimizador_rotas?retryWrites=true&w=majority&appName=Cluster0'
-		),
+		MongooseModule.forRoot(String(process.env.DATABASE_URL)),
 		PontoModule,
-		RotaModule
+		RotaModule,
+		TokenModule
 	],
 	providers: [
 		{

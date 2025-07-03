@@ -6,6 +6,7 @@ import {
 	HttpStatus,
 	Param,
 	Query,
+	UseGuards,
 	UsePipes,
 	ValidationPipe
 } from '@nestjs/common'
@@ -15,6 +16,7 @@ import { EncontrarRotaDto } from './dtos/get-rota.dto'
 import { DeleteRotaDto } from './dtos/delete-rota.dto'
 import { HistoricoRotasQueryDto } from './dtos/historico-rotas-query.dto'
 import { HistoricoRotaResponse } from './rotas.entity'
+import { JwtAuthGuard } from '../token/jwt-auth.guard'
 
 enum rotaRecurso {
 	rotas = 'rotas',
@@ -33,6 +35,7 @@ export class RotaController {
 	}
 	@UsePipes(new ValidationPipe())
 	@Throttle({ default: { ttl: seconds(60), limit: 10 } })
+	@UseGuards(JwtAuthGuard)
 	@Get(`${rotaRecurso.rota}/:pontosId`)
 	async encontrarRota(@Param() params: EncontrarRotaDto) {
 		const { pontosId } = params
@@ -50,6 +53,7 @@ export class RotaController {
 
 	@UsePipes(new ValidationPipe())
 	@HttpCode(HttpStatus.NO_CONTENT)
+	@UseGuards(JwtAuthGuard)
 	@Delete(`${rotaRecurso.rota}/:id`)
 	async deletarRota(@Param() params: DeleteRotaDto) {
 		await this.rotaService.deletarRota({

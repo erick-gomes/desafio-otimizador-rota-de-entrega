@@ -7,6 +7,7 @@ import { MongooseModule } from '@nestjs/mongoose'
 import { Rota, RotaSchema } from './rotas.entity'
 import { MongoosePontosRepository } from 'src/repositories/mongoose/MongoosePontosRepository'
 import { Pontos, PontosSchema } from '../pontos/pontos.entity'
+import { TokenModule } from '../token/token.module'
 
 @Module({
 	controllers: [RotaController],
@@ -17,7 +18,8 @@ import { Pontos, PontosSchema } from '../pontos/pontos.entity'
 	],
 	imports: [
 		MongooseModule.forFeature([{ name: Rota.name, schema: RotaSchema }]),
-		MongooseModule.forFeature([{ name: Pontos.name, schema: PontosSchema }])
+		MongooseModule.forFeature([{ name: Pontos.name, schema: PontosSchema }]),
+		TokenModule
 	],
 	exports: [ROTAS_REPOSITORY, PONTOS_REPOSITORY]
 })
