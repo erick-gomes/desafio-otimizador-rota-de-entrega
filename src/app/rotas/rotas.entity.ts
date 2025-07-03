@@ -6,8 +6,9 @@ export interface IRota {
 	pontosId: Types.ObjectId
 	ordemRota: Array<Types.ObjectId>
 	distanciaTotal: number
+	createdAt?: Date
 }
-@Schema()
+@Schema({ timestamps: true })
 export class Rota extends Document {
 	@Prop({ required: true, ref: 'Pontos' })
 	pontosId: Types.ObjectId
@@ -17,6 +18,17 @@ export class Rota extends Document {
 
 	@Prop({ required: true })
 	distanciaTotal: number
+
+	@Prop()
+	createdAt?: Date
 }
 
 export const RotaSchema = SchemaFactory.createForClass(Rota)
+
+export interface HistoricoRotaResponse {
+	id: string
+	pontosId: string
+	ordemRota: string[]
+	distanciaTotal: number
+	createdAt?: string
+}

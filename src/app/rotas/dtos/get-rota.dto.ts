@@ -4,5 +4,5 @@ export class EncontrarRotaDto {
 	@IsMongoId()
 	@IsString()
 	@IsDefined()
-	id: string
+	pontosId: string
 }

@@ -4,6 +4,7 @@ import { IRotasRepository } from 'src/repositories/IRotasRepository'
 import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
 import { IPontosRepository } from 'src/repositories/IPontosRepository'
 import { Types } from 'mongoose'
+import { HistoricoRotaResponse } from './rotas.entity'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
@@ -26,11 +27,16 @@ interface calcularMelhorRotaParaPontoInicialResponse {
 	distanciaTotal: number
 }
 interface CalcularMelhorRotaDeEntregaUseCaseRequest {
-	id: string
+	pontosId: string
 }
 interface CalcularMelhorRotaDeEntregaUseCaseResponse {
+	id: string
 	ordemRota: string[]
 	distanciaTotal: number
+}
+
+interface DeletarRotaDeEntregaUseCaseRequest {
+	id: string
 }
 
 @Injectable()
@@ -118,17 +124,18 @@ export class RotaService {
 		}
 	}
 	async calcularMelhorRotaDeEntrega({
-		id
+		pontosId
 	}: CalcularMelhorRotaDeEntregaUseCaseRequest): Promise<CalcularMelhorRotaDeEntregaUseCaseResponse> {
-		const conjuntoDePontos = await this.pontosRepository.findById(id)
+		const conjuntoDePontos = await this.pontosRepository.findById(pontosId)
 
 		if (!conjuntoDePontos) {
 			throw new NotFoundException('Conjunto de pontos não encontrado.')
 		}
 
-		const rotaExistente = await this.rotaRepository.findByPontosId(id)
+		const rotaExistente = await this.rotaRepository.findByPontosId(pontosId)
 		if (rotaExistente) {
 			return {
+				id: String(rotaExistente._id),
 				ordemRota: rotaExistente.ordemRota.map((pontoId) => pontoId.toString()),
 				distanciaTotal: rotaExistente.distanciaTotal
 			}
@@ -153,13 +160,50 @@ export class RotaService {
 			}
 		}
 		const rotaInserida = await this.rotaRepository.create({
-			pontosId: new Types.ObjectId(id),
+			pontosId: new Types.ObjectId(pontosId),
 			ordemRota: melhorRota.map((pontoId) => new Types.ObjectId(pontoId)),
 			distanciaTotal: menorDistanciaTotal
 		})
 		return {
+			id: String(rotaInserida._id),
 			ordemRota: rotaInserida.ordemRota.map((pontoId) => pontoId.toString()),
 			distanciaTotal: rotaInserida.distanciaTotal
 		}
+	}
+
+	async deletarRota({
+		id
+	}: DeletarRotaDeEntregaUseCaseRequest): Promise<void> | never {
+		const rota = await this.rotaRepository.findById(id)
+		if (!rota) {
+			throw new NotFoundException('Rota não encontrada.')
+		}
+		await this.rotaRepository.deleteById(id)
+	}
+
+	async getHistoricoRotas(query: {
+		offset?: number
+		limit?: number
+		dataInicio?: string
+		dataFim?: string
+	}): Promise<HistoricoRotaResponse[]> {
+		const { offset, limit, dataInicio, dataFim } = query
+		const rotas = await this.rotaRepository.findHistorico({
+			offset,
+			limit,
+			dataInicio: dataInicio ? new Date(dataInicio) : undefined,
+			dataFim: dataFim ? new Date(dataFim) : undefined
+		})
+		return rotas.map((rota) => ({
+			id: rota._id?.toString?.() ?? '',
+			pontosId: rota.pontosId?.toString?.() ?? '',
+			ordemRota: Array.isArray(rota.ordemRota)
+				? rota.ordemRota.map((p) => p?.toString?.() ?? '')
+				: [],
+			distanciaTotal: rota.distanciaTotal,
+			createdAt: rota.createdAt
+				? rota.createdAt.toISOString().slice(0, 10)
+				: undefined
+		}))
 	}
 }
