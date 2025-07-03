@@ -4,7 +4,7 @@ import {
 	Get,
 	Param,
 	ParseArrayPipe,
-	// Patch,
+	Patch,
 	Post,
 	UsePipes,
 	ValidationPipe
@@ -13,6 +13,7 @@ import { PontoService } from './pontos.service'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { ArrayMinSizePipe } from './pipes/array-min-size.pipe'
 import { LerPontosDto } from './dtos/get-pontos.dto'
+import { PatchPontoDto, PatchPontosParamsDto } from './dtos/patch-pontos.dto'
 
 @Controller('pontos')
 export class PontosController {
@@ -53,15 +54,27 @@ export class PontosController {
 		}
 	}
 
-	/* @Patch()
+	@Patch(':id')
 	async atualizarPontos(
-		@Param(new ValidationPipe()) id: string,
+		@Param(new ValidationPipe()) params: PatchPontosParamsDto,
 		@Body(
+			new ArrayMinSizePipe(1),
 			new ParseArrayPipe({
 				whitelist: true,
 				forbidNonWhitelisted: true
 			})
 		)
-		body: any
-	) {} */
+		body: PatchPontoDto[]
+	) {
+		const { id } = params
+		const resultado = await this.pontoService.atualizarPontos({
+			id,
+			pontos: body
+		})
+		return {
+			id: resultado.id,
+			pontos: resultado.pontos,
+			...(resultado.message ? { message: resultado.message } : {})
+		}
+	}
 }

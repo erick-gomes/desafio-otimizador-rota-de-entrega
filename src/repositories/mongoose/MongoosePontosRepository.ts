@@ -7,7 +7,32 @@ import { Injectable } from '@nestjs/common'
 @Injectable()
 export class MongoosePontosRepository implements IPontosRepository {
 	constructor(@InjectModel(Pontos.name) private pontosModel: Model<Pontos>) {}
-	async findById(id: string): Promise<IPontos | null> {
+
+	async update(id: string, data: Partial<IPontos>) {
+		const conjuntoDePontos = await this.pontosModel.findByIdAndUpdate(
+			id,
+			{
+				pontos: data.pontos?.map((ponto) => ({
+					_id: new Types.ObjectId(ponto.id),
+					x: ponto.x,
+					y: ponto.y
+				}))
+			},
+			{ new: true }
+		)
+		if (!conjuntoDePontos) {
+			return null
+		}
+		return {
+			_id: conjuntoDePontos._id as Types.ObjectId,
+			pontos: conjuntoDePontos.pontos.map((ponto) => ({
+				id: ponto._id,
+				x: ponto.x,
+				y: ponto.y
+			}))
+		}
+	}
+	async findById(id: string) {
 		const conjuntoDePontos = await this.pontosModel.findById(id)
 		if (!conjuntoDePontos) {
 			return null
@@ -21,7 +46,7 @@ export class MongoosePontosRepository implements IPontosRepository {
 			}))
 		}
 	}
-	async create(data: IPontos): Promise<IPontos> {
+	async create(data: IPontos) {
 		const pontosInseridos = await this.pontosModel.create({
 			_id: new Types.ObjectId(),
 			pontos: data.pontos.map((ponto) => ({

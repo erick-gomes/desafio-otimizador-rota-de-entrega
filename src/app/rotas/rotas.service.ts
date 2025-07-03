@@ -126,7 +126,7 @@ export class RotaService {
 			throw new NotFoundException('Conjunto de pontos não encontrado.')
 		}
 
-		const rotaExistente = await this.rotaRepository.findById(id)
+		const rotaExistente = await this.rotaRepository.findByPontosId(id)
 		if (rotaExistente) {
 			return {
 				ordemRota: rotaExistente.ordemRota.map((pontoId) => pontoId.toString()),
