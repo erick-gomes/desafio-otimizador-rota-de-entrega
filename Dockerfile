@@ -1,4 +1,3 @@
-# Dockerfile para aplicação NestJS
 FROM node:20-alpine
 
 WORKDIR /app
