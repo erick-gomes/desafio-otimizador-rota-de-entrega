@@ -1,10 +1,10 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { Pontos } from 'src/app/pontos/pontos.entity'
-import { IRotasRepository } from 'src/repositories/IRotasRepository'
-import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
-import { IPontosRepository } from 'src/repositories/IPontosRepository'
-import { Types } from 'mongoose'
+import { IRotasRepository } from '../../repositories/IRotasRepository'
+import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from '../../repositories/tokens'
+import { IPontosRepository } from '../../repositories/IPontosRepository'
+import { Pontos } from '../pontos/pontos.entity'
 import { HistoricoRotaResponse } from './rotas.entity'
+import { Types } from 'mongoose'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 

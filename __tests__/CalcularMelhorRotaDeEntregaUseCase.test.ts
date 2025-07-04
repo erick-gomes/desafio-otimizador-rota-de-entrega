@@ -1,39 +1,34 @@
 import { Types } from 'mongoose'
-import { SalvarPontosUseCase } from '../src/useCases/SalvarPontosUseCase'
-import { CalcularMelhorRotaDeEntregaUseCase } from '../src/useCases/CalcularMelhorRotaDeEntregaUseCase'
+import { PontoService } from '../src/app/pontos/pontos.service'
+import { RotaService } from '../src/app/rotas/rotas.service'
 import { InMemoryRotasRepository } from '../src/repositories/in-memory/InMemoryRotasRepository'
 import { InMemoryPontosRepository } from '../src/repositories/in-memory/InMemoryPontosRepository'
 
 describe('Calcular melhor rota de entrega', () => {
 	let pontosRepository: InMemoryPontosRepository
 	let rotasRepository: InMemoryRotasRepository
-	let salvarPontosUseCase: SalvarPontosUseCase
-	let systemUnderTest: CalcularMelhorRotaDeEntregaUseCase
+	let salvarPontosUseCase: PontoService
+	let systemUnderTest: RotaService
 	beforeEach(() => {
 		pontosRepository = new InMemoryPontosRepository()
 		rotasRepository = new InMemoryRotasRepository()
-		salvarPontosUseCase = new SalvarPontosUseCase(
-			pontosRepository,
-			rotasRepository,
-		)
-		systemUnderTest = new CalcularMelhorRotaDeEntregaUseCase(
-			rotasRepository,
-		)
+		salvarPontosUseCase = new PontoService(pontosRepository, rotasRepository)
+		systemUnderTest = new RotaService(rotasRepository, pontosRepository)
 	})
 	it('deve ser possível calcular a distância entre dois pontos', () => {
 		const ponto1 = {
 			_id: new Types.ObjectId(),
 			x: 0,
-			y: 0,
+			y: 0
 		}
 		const ponto2 = {
 			_id: new Types.ObjectId(),
 			x: 3,
-			y: 4,
+			y: 4
 		}
 		const resultado = systemUnderTest.calcularDistancia({
 			primeiroPontoDeEntrega: ponto1,
-			segundoPontoDeEntrega: ponto2,
+			segundoPontoDeEntrega: ponto2
 		})
 		expect(resultado.distancia).toBe(5)
 	})
@@ -45,25 +40,25 @@ describe('Calcular melhor rota de entrega', () => {
 		const ponto1 = {
 			_id: ponto1Id,
 			x: 0,
-			y: 0,
+			y: 0
 		}
 		const ponto2 = {
 			_id: ponto2Id,
 			x: 3,
-			y: 4,
+			y: 4
 		}
 		const ponto3 = {
 			_id: ponto3Id,
 			x: 6,
-			y: 8,
+			y: 8
 		}
 
-		const rota = await salvarPontosUseCase.execute({
-			pontos: [ponto1, ponto2, ponto3],
+		const rota = await salvarPontosUseCase.salvarPontos({
+			pontos: [ponto1, ponto2, ponto3]
 		})
 
-		const resultado = await systemUnderTest.execute({
-			id: rota.id.toString(),
+		const resultado = await systemUnderTest.calcularMelhorRotaDeEntrega({
+			pontosId: String(rota.id)
 		})
 
 		expect(resultado).toBeDefined()

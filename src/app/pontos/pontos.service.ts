@@ -1,6 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import type { IPontosRepository } from 'src/repositories/IPontosRepository'
-import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
+import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from '../../repositories/tokens'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { Types } from 'mongoose'
 import { Pontos } from './pontos.entity'
