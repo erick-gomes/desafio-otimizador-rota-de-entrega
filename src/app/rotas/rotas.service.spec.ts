@@ -51,4 +51,24 @@ describe('RotasService', () => {
 		expect(resultado).toHaveProperty('distanciaTotal')
 		expect(resultado.ordemRota.length).toBe(3)
 	})
+
+	it('deve lançar erro ao calcular melhor rota para pontos inexistentes', async () => {
+		await expect(
+			systemUnderTest.calcularMelhorRotaDeEntrega({ pontosId: 'id-invalido' })
+		).rejects.toThrow()
+	})
+
+	it('deve ser possível deletar uma rota', async () => {
+		const ponto1 = { x: 0, y: 0 }
+		const ponto2 = { x: 3, y: 4 }
+		const conjunto = await pontoService.salvarPontos({
+			pontos: [ponto1, ponto2]
+		})
+		const resultado = await systemUnderTest.calcularMelhorRotaDeEntrega({
+			pontosId: String(conjunto.id)
+		})
+		await expect(
+			systemUnderTest.deletarRota({ id: resultado.id })
+		).resolves.not.toThrow()
+	})
 })

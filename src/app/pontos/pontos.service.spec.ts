@@ -55,4 +55,30 @@ describe('PontosService', () => {
 			expect(p).toHaveProperty('y')
 		})
 	})
+
+	it('deve ser possível atualizar pontos', async () => {
+		const ponto1 = { x: 0, y: 0 }
+		const ponto2 = { x: 3, y: 4 }
+		const conjunto = await systemUnderTest.salvarPontos({
+			pontos: [ponto1, ponto2]
+		})
+		const id = String(conjunto.id)
+		const patch = [
+			{ id: String(conjunto.ids[0]), x: 10, y: 20 },
+			{ id: String(conjunto.ids[1]), x: 30, y: 40 }
+		]
+		const atualizado = await systemUnderTest.atualizarPontos({
+			id,
+			pontos: patch
+		})
+		expect(atualizado).toBeDefined()
+		expect(atualizado.pontos[0].x).toBe(10)
+		expect(atualizado.pontos[1].y).toBe(40)
+	})
+
+	it('deve lançar erro ao buscar pontos inexistentes', async () => {
+		await expect(
+			systemUnderTest.lerPontos({ id: 'id-invalido' })
+		).rejects.toThrow('Pontos de entrega não encontrado.')
+	})
 })
