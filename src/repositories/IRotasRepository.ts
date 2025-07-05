@@ -1,7 +1,14 @@
-import type { IPonto } from '../models/pontos.model'
-import type { IRota } from '../models/rotas.model'
+import { IRota } from 'src/app/rotas/rotas.entity'
 
 export interface IRotasRepository {
-	findByIdWithRefs(id: string): Promise<(IRota & { pontos: IPonto[] }) | null>
-	create(pontos: IPonto[]): Promise<IRota>
+	findById(id: string): Promise<IRota | null>
+	findByPontosId(id: string): Promise<IRota | null>
+	create(rota: IRota): Promise<IRota>
+	deleteById(id: string): Promise<void>
+	findHistorico(options: {
+		offset?: number
+		limit?: number
+		dataInicio?: Date
+		dataFim?: Date
+	}): Promise<IRota[]> // retorna rotas ordenadas por data de criação (mais recente primeiro)
 }
