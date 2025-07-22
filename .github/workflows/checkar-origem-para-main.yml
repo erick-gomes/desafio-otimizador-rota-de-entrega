@@ -1,0 +1,25 @@
+name: Check a origem do pull request para a branch 'main'
+
+on:
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  pr-para-main:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verifica se a branch de origem combina com 'hotfix/*' ou 'develop'
+        run: |
+          HEAD_REF="${{ github.head_ref }}"
+          if [[ "$HEAD_REF" =~ ^hotfix/[a-zA-Z0-9._-]+$ ]]; then
+              echo "Branch de origem é um hotfix, continuando o processo."
+              exit 0
+          fi
+
+          if [[ "$HEAD_REF" == "develop" ]]; then
+              echo "Branch de origem é 'develop', continuando o processo."
+              exit 0
+          fi
+          echo "::error:: A branch de origem deve ser 'develop' ou um hotfix (hotfix/*)."
+          exit 1

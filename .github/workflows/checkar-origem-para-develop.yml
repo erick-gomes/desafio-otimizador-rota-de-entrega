@@ -1,0 +1,33 @@
+name: Checka origem do pull request para a branch 'develop'
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  pr-para-develop:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checka se a branch de origem segue o padrão 'feature/*', 'bugfix/*' ou 'sync/main-to-develop-*'
+        run: |
+          PR_BRANCH="${{ github.head_ref }}"
+          echo "Nome da branch de origem do PR: $PR_BRANCH"
+
+          if [[ "$PR_BRANCH" =~ ^feature/[a-zA-Z0-9._-]+$ ]]; then
+            echo "Branch 'feature/*' válida."
+            exit 0
+          fi
+
+          if [[ "$PR_BRANCH" =~ ^bugfix/[a-zA-Z0-9._-]+$ ]]; then
+            echo "Branch 'bugfix/*' válida."
+            exit 0
+          fi
+
+          if [[ "$PR_BRANCH" =~ ^sync/main-to-develop-[a-zA-Z0-9._-]+$ ]]; then
+            echo "Branch 'sync/main-to-develop-*' válida."
+            exit 0
+          fi
+
+          echo "::error:: A branch de origem deve ser 'feature/*', 'bugfix/*' ou 'sync/main-to-develop-*'."
+          exit 1
