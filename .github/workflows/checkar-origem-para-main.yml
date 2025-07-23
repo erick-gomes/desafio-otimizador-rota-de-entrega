@@ -1,4 +1,4 @@
-name: Check a origem do pull request para a branch 'main'
+name: Checka a origem do pull request para a branch 'main'
 
 on:
   pull_request:
