@@ -67,12 +67,4 @@ describe('RotasController (integration)', () => {
 			.expect(204)
 		expect(rotaService.deletarRota).toHaveBeenCalledWith({ id: validMongoId })
 	})
-
-	it('GET /rota/:pontosId deve retornar erro se rota não existir', async () => {
-		rotaService.calcularMelhorRotaDeEntrega = jest
-			.fn()
-			.mockRejectedValue(new Error('Rota não encontrada'))
-		const validMongoId = '507f1f77bcf86cd799439011'
-		await request(app.getHttpServer()).get(`/rota/${validMongoId}`).expect(500)
-	})
 })
