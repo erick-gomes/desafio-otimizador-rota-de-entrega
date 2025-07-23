@@ -3,7 +3,9 @@ name: Valida o padrão de commits
 on:
   pull_request:
     types: [opened, edited, synchronize, reopened]
-
+permissions:
+  contents: read
+  pull-requests: write
 jobs:
   padrao-para-commits:
     runs-on: ubuntu-latest
