@@ -2,9 +2,10 @@ import { Test, type TestingModule } from '@nestjs/testing'
 import { RotaService } from './rotas.service'
 import { InMemoryPontosRepository } from '../../repositories/in-memory/InMemoryPontosRepository'
 import { InMemoryRotasRepository } from '../../repositories/in-memory/InMemoryRotasRepository'
-import { Types } from 'mongoose'
 import { PontoService } from '../pontos/pontos.service'
-import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from '../../repositories/tokens'
+import { Ponto } from '../pontos/ponto.entity'
+import { NestjsIntegrationPontosRepository } from 'src/repositories/IPontosRepository'
+import { NestjsIntegrationRotasRepository } from 'src/repositories/IRotasRepository'
 
 describe('RotasService', () => {
 	let systemUnderTest: RotaService
@@ -19,8 +20,14 @@ describe('RotasService', () => {
 			providers: [
 				RotaService,
 				PontoService,
-				{ provide: PONTOS_REPOSITORY, useValue: pontosRepository },
-				{ provide: ROTAS_REPOSITORY, useValue: rotasRepository }
+				{
+					provide: NestjsIntegrationPontosRepository,
+					useValue: pontosRepository
+				},
+				{
+					provide: NestjsIntegrationRotasRepository,
+					useValue: rotasRepository
+				}
 			]
 		}).compile()
 		systemUnderTest = module.get<RotaService>(RotaService)
@@ -28,8 +35,8 @@ describe('RotasService', () => {
 	})
 
 	it('deve ser possível calcular a distância entre dois pontos', () => {
-		const ponto1 = { _id: new Types.ObjectId(), x: 0, y: 0 }
-		const ponto2 = { _id: new Types.ObjectId(), x: 3, y: 4 }
+		const ponto1 = Ponto.create({ x: 0, y: 0 })
+		const ponto2 = Ponto.create({ x: 3, y: 4 })
 		const resultado = systemUnderTest.calcularDistancia({
 			primeiroPontoDeEntrega: ponto1,
 			segundoPontoDeEntrega: ponto2
