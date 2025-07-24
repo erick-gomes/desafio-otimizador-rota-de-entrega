@@ -15,7 +15,6 @@ import { seconds, Throttle } from '@nestjs/throttler'
 import { EncontrarRotaDto } from './dtos/get-rota.dto'
 import { DeleteRotaDto } from './dtos/delete-rota.dto'
 import { HistoricoRotasQueryDto } from './dtos/historico-rotas-query.dto'
-import { HistoricoRotaResponse } from './rotas.entity'
 import { JwtAuthGuard } from '../token/jwt-auth.guard'
 
 enum rotaRecurso {
@@ -29,9 +28,17 @@ export class RotaController {
 	@Get(`${rotaRecurso.rotas}/historico`)
 	async getHistoricoRotas(
 		@Query(new ValidationPipe()) query: HistoricoRotasQueryDto
-	): Promise<HistoricoRotaResponse[]> {
+	) {
 		const rotas = await this.rotaService.getHistoricoRotas(query)
-		return rotas
+		return [
+			...rotas.map((rota) => ({
+				id: rota.id,
+				pontosId: rota.pontosId,
+				ordemRota: rota.ordemRota,
+				distanciaTotal: rota.distanciaTotal,
+				createdAt: rota.createdAt
+			}))
+		]
 	}
 	@UsePipes(new ValidationPipe())
 	@Throttle({ default: { ttl: seconds(60), limit: 10 } })
