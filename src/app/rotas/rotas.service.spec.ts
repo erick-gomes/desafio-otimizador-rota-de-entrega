@@ -5,6 +5,7 @@ import { InMemoryRotasRepository } from '../../repositories/in-memory/InMemoryRo
 import { Types } from 'mongoose'
 import { PontoService } from '../pontos/pontos.service'
 import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from '../../repositories/tokens'
+import { Ponto } from '../pontos/ponto.entity'
 
 describe('RotasService', () => {
 	let systemUnderTest: RotaService
@@ -28,8 +29,8 @@ describe('RotasService', () => {
 	})
 
 	it('deve ser possível calcular a distância entre dois pontos', () => {
-		const ponto1 = { _id: new Types.ObjectId(), x: 0, y: 0 }
-		const ponto2 = { _id: new Types.ObjectId(), x: 3, y: 4 }
+		const ponto1 = Ponto.create({ x: 0, y: 0 })
+		const ponto2 = Ponto.create({ x: 3, y: 4 })
 		const resultado = systemUnderTest.calcularDistancia({
 			primeiroPontoDeEntrega: ponto1,
 			segundoPontoDeEntrega: ponto2

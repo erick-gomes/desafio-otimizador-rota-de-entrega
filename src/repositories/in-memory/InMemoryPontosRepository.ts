@@ -1,34 +1,45 @@
-import { IPontos } from 'src/app/pontos/pontos.entity'
+import { Pontos } from 'src/app/pontos/pontos.entity'
 import type { IPontosRepository } from '../IPontosRepository'
 import { Types } from 'mongoose'
+import { Ponto } from 'src/app/pontos/ponto.entity'
 
 export class InMemoryPontosRepository implements IPontosRepository {
-	private pontos: IPontos[] = []
+	private pontos: Pontos[] = []
 
-	findById(id: string): Promise<IPontos | null> {
-		const ponto = this.pontos.find((p) => String(p._id) === String(id))
+	findById(id: string) {
+		const ponto = this.pontos.find((p) => p.id.toString() === id)
 		return Promise.resolve(ponto || null)
 	}
-	create(data: IPontos): Promise<IPontos> {
-		const _id = data._id ? new Types.ObjectId(data._id) : new Types.ObjectId()
+	create(data: Pontos) {
+		const _id = data.id
+			? new Types.ObjectId(data.id.toString())
+			: new Types.ObjectId()
 		const pontos = data.pontos.map((p) => ({
-			id: new Types.ObjectId(p.id),
+			id: new Types.ObjectId(p.id.toString()),
 			x: p.x,
 			y: p.y
 		}))
-		const pontoObj = { _id, pontos }
-		this.pontos.push(pontoObj)
-		return Promise.resolve(pontoObj)
+		const pontosEntity = Pontos.create({
+			pontos: pontos.map((p) => Ponto.create(p))
+		})
+		this.pontos.push(pontosEntity)
+		return Promise.resolve(pontosEntity)
 	}
-	update(id: string, data: Partial<IPontos>): Promise<IPontos | null> {
-		const pontoIndex = this.pontos.findIndex(
-			(p) => String(p._id) === String(id)
-		)
-		if (pontoIndex === -1) {
+	update(id: string, data: Pontos) {
+		const index = this.pontos.findIndex((p) => p.id.toString() === id)
+		if (index === -1) {
 			return Promise.resolve(null)
 		}
-		const updatedPonto = { ...this.pontos[pontoIndex], ...data }
-		this.pontos[pontoIndex] = updatedPonto
-		return Promise.resolve(updatedPonto)
+		const _id = new Types.ObjectId(id)
+		const pontos = data.pontos.map((p) => ({
+			id: new Types.ObjectId(p.id.toString()),
+			x: p.x,
+			y: p.y
+		}))
+		const pontosEntity = Pontos.create({
+			pontos: pontos.map((p) => Ponto.create(p))
+		})
+		this.pontos[index] = pontosEntity
+		return Promise.resolve(pontosEntity)
 	}
 }

@@ -2,7 +2,7 @@ import { Module } from '@nestjs/common'
 import { PontosController } from './pontos.controller'
 import { PontoService } from './pontos.service'
 import { MongooseModule } from '@nestjs/mongoose'
-import { Pontos, PontosSchema } from './pontos.entity'
+import { PontosDocument, PontosSchema } from './pontos.schema'
 import { MongoosePontosRepository } from 'src/repositories/mongoose/MongoosePontosRepository'
 import { MongooseRotasRepository } from 'src/repositories/mongoose/MongooseRotasRepository'
 import { Rota, RotaSchema } from 'src/app/rotas/rotas.entity'
@@ -13,7 +13,7 @@ import { NestjsIntegrationRotasRepository } from 'src/repositories/IRotasReposit
 @Module({
 	imports: [
 		MongooseModule.forFeature([
-			{ name: Pontos.name, schema: PontosSchema },
+			{ name: PontosDocument.name, schema: PontosSchema },
 			{ name: Rota.name, schema: RotaSchema }
 		]),
 		TokenModule

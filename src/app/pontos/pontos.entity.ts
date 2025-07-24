@@ -1,22 +1,19 @@
-import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
-import { Document, Types } from 'mongoose'
+import { Entity } from 'src/core/Entity'
+import { Ponto } from './ponto.entity'
+import { UniqueEntityID } from 'src/core/UniqueEntityId'
 
-export interface IPontos {
-	_id?: Types.ObjectId
-	pontos: { id: Types.ObjectId; x: number; y: number }[]
-}
-@Schema()
-export class Pontos extends Document {
-	@Prop({
-		type: [
-			{
-				x: { type: Number, required: true },
-				y: { type: Number, required: true }
-			}
-		],
-		required: true
-	})
-	pontos: { _id: Types.ObjectId; x: number; y: number }[]
+export interface PontosProps {
+	pontos: Ponto[]
 }
 
-export const PontosSchema = SchemaFactory.createForClass(Pontos)
+export class Pontos extends Entity<PontosProps> {
+	get pontos() {
+		return this.props.pontos
+	}
+
+	static create(props: PontosProps, id?: UniqueEntityID): Pontos {
+		const pontos = new Pontos(props, id)
+
+		return pontos
+	}
+}

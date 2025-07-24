@@ -7,15 +7,16 @@ import {
 	IPontosRepository,
 	NestjsIntegrationPontosRepository
 } from '../../repositories/IPontosRepository'
-import { Pontos } from '../pontos/pontos.entity'
 import { HistoricoRotaResponse } from './rotas.entity'
 import { Types } from 'mongoose'
+import { Ponto } from '../pontos/ponto.entity'
+import { Pontos } from '../pontos/pontos.entity'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
 interface calcularDistanciaRequest {
-	primeiroPontoDeEntrega: Pontos['pontos'][0]
-	segundoPontoDeEntrega: Pontos['pontos'][0]
+	primeiroPontoDeEntrega: Ponto
+	segundoPontoDeEntrega: Ponto
 }
 
 interface calcularDistanciaResponse {
@@ -24,7 +25,7 @@ interface calcularDistanciaResponse {
 
 interface calcularMelhorRotaParaPontoInicialRequest {
 	id: string
-	pontosDeEntrega: { _id: Types.ObjectId; x: number; y: number }[]
+	pontosDeEntrega: Ponto[]
 }
 
 interface calcularMelhorRotaParaPontoInicialResponse {
@@ -59,7 +60,7 @@ export class RotaService {
 			new Map()
 		for (const pontoDeEntrega of pontosDeEntrega) {
 			matrizDeDistanciaEntrePontos.set(
-				String(pontoDeEntrega._id),
+				pontoDeEntrega.id.toString(),
 				new Map<string, number>()
 			)
 		}
@@ -72,11 +73,11 @@ export class RotaService {
 					segundoPontoDeEntrega
 				})
 				matrizDeDistanciaEntrePontos
-					.get(String(primeiroPontoDeEntrega._id))
-					?.set(String(segundoPontoDeEntrega._id), distancia)
+					.get(primeiroPontoDeEntrega.id.toString())
+					?.set(segundoPontoDeEntrega.id.toString(), distancia)
 				matrizDeDistanciaEntrePontos
-					.get(String(segundoPontoDeEntrega._id))
-					?.set(String(primeiroPontoDeEntrega._id), distancia)
+					.get(segundoPontoDeEntrega.id.toString())
+					?.set(primeiroPontoDeEntrega.id.toString(), distancia)
 			}
 		}
 		return matrizDeDistanciaEntrePontos
@@ -155,11 +156,7 @@ export class RotaService {
 			const { melhorRota: ordemRota, distanciaTotal } =
 				this.calcularMelhorRotaParaPontoInicial({
 					id: id.toString(),
-					pontosDeEntrega: conjuntoDePontos.pontos.map((ponto) => ({
-						_id: ponto.id,
-						x: ponto.x,
-						y: ponto.y
-					}))
+					pontosDeEntrega: conjuntoDePontos.pontos
 				})
 			if (distanciaTotal < menorDistanciaTotal) {
 				menorDistanciaTotal = distanciaTotal
