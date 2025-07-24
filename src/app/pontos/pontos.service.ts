@@ -1,11 +1,16 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import type { IPontosRepository } from 'src/repositories/IPontosRepository'
-import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from '../../repositories/tokens'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { Types } from 'mongoose'
 import { Pontos } from './pontos.entity'
 import { PatchPontoDto } from './dtos/patch-pontos.dto'
-import { IRotasRepository } from 'src/repositories/IRotasRepository'
+import {
+	IPontosRepository,
+	NestjsIntegrationPontosRepository
+} from 'src/repositories/IPontosRepository'
+import {
+	IRotasRepository,
+	NestjsIntegrationRotasRepository
+} from 'src/repositories/IRotasRepository'
 
 interface LerPontosUseCaseRequest {
 	id: string
@@ -38,9 +43,9 @@ interface AtualizarPontosUseCaseResponse {
 @Injectable()
 export class PontoService {
 	constructor(
-		@Inject(PONTOS_REPOSITORY)
+		@Inject(NestjsIntegrationPontosRepository)
 		private readonly pontosRepository: IPontosRepository,
-		@Inject(ROTAS_REPOSITORY)
+		@Inject(NestjsIntegrationRotasRepository)
 		private readonly rotasRepository: IRotasRepository
 	) {}
 	async lerPontos({
