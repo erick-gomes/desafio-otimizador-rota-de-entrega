@@ -1,14 +1,6 @@
+version: '3.8'
+
 services:
-  app:
-    build: .
-    container_name: nestjs-app
-    ports:
-      - '3000:3000'
-    environment:
-      - DATABASE_URL=${DATABASE_URL}
-    depends_on:
-      - mongo
-    restart: unless-stopped
   mongo:
     image: mongo:7
     container_name: mongo
@@ -17,5 +9,34 @@ services:
     volumes:
       - mongo_data:/data/db
     restart: unless-stopped
+
+  pontos-service:
+    build: ./src/app/pontos
+    container_name: pontos-service
+    ports:
+      - '3001:3001'
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  rotas-service:
+    build: ./src/app/rotas
+    container_name: rotas-service
+    ports:
+      - '3002:3002'
+    depends_on:
+      - pontos-service
+    restart: unless-stopped
+
+  gateway:
+    build: ./src/gatway
+    container_name: gateway
+    ports:
+      - '3000:3000'
+    depends_on:
+      - pontos-service
+      - rotas-service
+    restart: unless-stopped
+
 volumes:
   mongo_data:
