@@ -7,10 +7,10 @@ import {
 	IPontosRepository,
 	NestjsIntegrationPontosRepository
 } from '../../repositories/IPontosRepository'
-import { HistoricoRotaResponse } from './rotas.entity'
 import { Types } from 'mongoose'
 import { Ponto } from '../pontos/ponto.entity'
 import { Pontos } from '../pontos/pontos.entity'
+import { Rota } from './rota.entity'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 
@@ -43,6 +43,14 @@ interface CalcularMelhorRotaDeEntregaUseCaseResponse {
 
 interface DeletarRotaDeEntregaUseCaseRequest {
 	id: string
+}
+
+interface HistoricoRotaResponse {
+	id: string
+	pontosId: string
+	ordemRota: string[]
+	distanciaTotal: number
+	createdAt?: string
 }
 
 @Injectable()
@@ -143,7 +151,7 @@ export class RotaService {
 		const rotaExistente = await this.rotaRepository.findByPontosId(pontosId)
 		if (rotaExistente) {
 			return {
-				id: String(rotaExistente._id),
+				id: rotaExistente.id.toString(),
 				ordemRota: rotaExistente.ordemRota.map((pontoId) => pontoId.toString()),
 				distanciaTotal: rotaExistente.distanciaTotal
 			}
@@ -163,14 +171,15 @@ export class RotaService {
 				melhorRota = ordemRota
 			}
 		}
-		const rotaInserida = await this.rotaRepository.create({
-			pontosId: new Types.ObjectId(pontosId),
-			ordemRota: melhorRota.map((pontoId) => new Types.ObjectId(pontoId)),
+		const rotaEntity = Rota.create({
+			pontosId,
+			ordemRota: melhorRota,
 			distanciaTotal: menorDistanciaTotal
 		})
+		const rotaInserida = await this.rotaRepository.create(rotaEntity)
 		return {
-			id: String(rotaInserida._id),
-			ordemRota: rotaInserida.ordemRota.map((pontoId) => pontoId.toString()),
+			id: rotaInserida.id.toString(),
+			ordemRota: rotaInserida.ordemRota,
 			distanciaTotal: rotaInserida.distanciaTotal
 		}
 	}
@@ -199,15 +208,11 @@ export class RotaService {
 			dataFim: dataFim ? new Date(dataFim) : undefined
 		})
 		return rotas.map((rota) => ({
-			id: rota._id?.toString?.() ?? '',
-			pontosId: rota.pontosId?.toString?.() ?? '',
-			ordemRota: Array.isArray(rota.ordemRota)
-				? rota.ordemRota.map((p) => p?.toString?.() ?? '')
-				: [],
+			id: rota.id.toString(),
+			pontosId: rota.pontosId,
+			ordemRota: rota.ordemRota,
 			distanciaTotal: rota.distanciaTotal,
-			createdAt: rota.createdAt
-				? rota.createdAt.toISOString().slice(0, 10)
-				: undefined
+			createdAt: rota.createdAt?.toISOString().slice(0, 10)
 		}))
 	}
 }

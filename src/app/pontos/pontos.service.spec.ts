@@ -2,7 +2,8 @@ import { Test, type TestingModule } from '@nestjs/testing'
 import { PontoService } from './pontos.service'
 import { InMemoryPontosRepository } from '../../repositories/in-memory/InMemoryPontosRepository'
 import { InMemoryRotasRepository } from '../../repositories/in-memory/InMemoryRotasRepository'
-import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from '../../repositories/tokens'
+import { NestjsIntegrationPontosRepository } from 'src/repositories/IPontosRepository'
+import { NestjsIntegrationRotasRepository } from 'src/repositories/IRotasRepository'
 
 describe('PontosService', () => {
 	let systemUnderTest: PontoService
@@ -15,8 +16,14 @@ describe('PontosService', () => {
 		const module: TestingModule = await Test.createTestingModule({
 			providers: [
 				PontoService,
-				{ provide: PONTOS_REPOSITORY, useValue: pontosRepository },
-				{ provide: ROTAS_REPOSITORY, useValue: rotasRepository }
+				{
+					provide: NestjsIntegrationPontosRepository,
+					useValue: pontosRepository
+				},
+				{
+					provide: NestjsIntegrationRotasRepository,
+					useValue: rotasRepository
+				}
 			]
 		}).compile()
 		systemUnderTest = module.get<PontoService>(PontoService)

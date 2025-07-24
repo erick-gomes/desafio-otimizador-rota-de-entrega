@@ -91,7 +91,7 @@ export class PontoService {
 
 		const rotaExistente = await this.rotasRepository.findByPontosId(id)
 		if (rotaExistente) {
-			await this.rotasRepository.deleteById(String(rotaExistente._id!))
+			await this.rotasRepository.deleteById(rotaExistente.id.toString())
 			return {
 				id: conjuntoDePontos.id.toString(),
 				pontos: conjuntoDePontos.pontos,
