@@ -29,10 +29,12 @@ export class PontosController {
 			id
 		})
 		return {
-			pontos: {
-				id: conjuntoDePontos.id,
-				pontos: conjuntoDePontos.pontos
-			}
+			id: conjuntoDePontos.id,
+			pontos: conjuntoDePontos.pontos.map((ponto) => ({
+				id: ponto.id.toString(),
+				x: ponto.x,
+				y: ponto.y
+			}))
 		}
 	}
 
@@ -77,8 +79,12 @@ export class PontosController {
 		})
 		return {
 			id: resultado.id,
-			pontos: resultado.pontos,
-			...(resultado.message ? { message: resultado.message } : {})
+			pontos: resultado.pontos.map((ponto) => ({
+				id: ponto.id.toString(),
+				x: ponto.x,
+				y: ponto.y,
+				...(resultado.message ? { message: resultado.message } : {})
+			}))
 		}
 	}
 }

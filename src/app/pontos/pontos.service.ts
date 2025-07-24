@@ -1,6 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
-import { Types } from 'mongoose'
 import { Pontos } from './pontos.entity'
 import { PatchPontoDto } from './dtos/patch-pontos.dto'
 import {
@@ -11,6 +10,7 @@ import {
 	IRotasRepository,
 	NestjsIntegrationRotasRepository
 } from 'src/repositories/IRotasRepository'
+import { Ponto } from './ponto.entity'
 
 interface LerPontosUseCaseRequest {
 	id: string
@@ -18,15 +18,15 @@ interface LerPontosUseCaseRequest {
 
 interface LerPontosUseCaseResponse {
 	id: string
-	pontos: { id: Types.ObjectId; x: number; y: number }[]
+	pontos: Ponto[]
 }
 
 interface SalvarPontosUseCaseRequest {
 	pontos: CreatePontoDto[]
 }
 interface SalvarPontosUseCaseResponse {
-	id: Pontos['_id']
-	ids: Array<Types.ObjectId>
+	id: string
+	ids: string[]
 }
 
 interface AtualizarPontosUseCaseRequest {
@@ -36,7 +36,7 @@ interface AtualizarPontosUseCaseRequest {
 
 interface AtualizarPontosUseCaseResponse {
 	id: string
-	pontos: { id: Types.ObjectId; x: number; y: number }[]
+	pontos: Ponto[]
 	message?: string
 }
 
@@ -55,25 +55,21 @@ export class PontoService {
 		if (!conjuntoDePontos) {
 			throw new NotFoundException('Pontos de entrega não encontrado.')
 		}
-
 		return {
-			id: String(conjuntoDePontos._id),
+			id: conjuntoDePontos.id.toString(),
 			pontos: conjuntoDePontos.pontos
 		}
 	}
 	async salvarPontos({
 		pontos
 	}: SalvarPontosUseCaseRequest): Promise<SalvarPontosUseCaseResponse> {
-		const pontosInseridos = await this.pontosRepository.create({
-			pontos: pontos.map((ponto) => ({
-				id: new Types.ObjectId(),
-				x: ponto.x,
-				y: ponto.y
-			}))
+		const pontosEntity = Pontos.create({
+			pontos: pontos.map((ponto) => Ponto.create(ponto))
 		})
+		const pontosInseridos = await this.pontosRepository.create(pontosEntity)
 		return {
-			id: pontosInseridos._id,
-			ids: pontosInseridos.pontos.map((ponto) => ponto.id)
+			id: pontosInseridos.id.toString(),
+			ids: pontosInseridos.pontos.map((ponto) => ponto.id.toString())
 		}
 	}
 
@@ -81,13 +77,13 @@ export class PontoService {
 		id,
 		pontos
 	}: AtualizarPontosUseCaseRequest): Promise<AtualizarPontosUseCaseResponse> {
-		const conjuntoDePontos = await this.pontosRepository.update(id, {
-			pontos: pontos.map((ponto) => ({
-				id: new Types.ObjectId(ponto.id),
-				x: ponto.x,
-				y: ponto.y
-			}))
+		const pontosEntity = Pontos.create({
+			pontos: pontos.map((ponto) => Ponto.create(ponto))
 		})
+		const conjuntoDePontos = await this.pontosRepository.update(
+			id,
+			pontosEntity
+		)
 
 		if (!conjuntoDePontos) {
 			throw new NotFoundException('Pontos de entrega não encontrado.')
@@ -95,16 +91,16 @@ export class PontoService {
 
 		const rotaExistente = await this.rotasRepository.findByPontosId(id)
 		if (rotaExistente) {
-			await this.rotasRepository.deleteById(String(rotaExistente._id!))
+			await this.rotasRepository.deleteById(rotaExistente.id.toString())
 			return {
-				id: String(conjuntoDePontos._id),
+				id: conjuntoDePontos.id.toString(),
 				pontos: conjuntoDePontos.pontos,
 				message: 'Rota removida devido à atualização dos pontos.'
 			}
 		}
 
 		return {
-			id: String(conjuntoDePontos._id),
+			id: conjuntoDePontos.id.toString(),
 			pontos: conjuntoDePontos.pontos
 		}
 	}
