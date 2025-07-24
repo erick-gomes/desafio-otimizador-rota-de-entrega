@@ -1,5 +1,6 @@
 import { IRota } from 'src/app/rotas/rotas.entity'
 
+export const NestjsIntegrationRotasRepository = Symbol('ROTAS_REPOSITORY')
 export interface IRotasRepository {
 	findById(id: string): Promise<IRota | null>
 	findByPontosId(id: string): Promise<IRota | null>

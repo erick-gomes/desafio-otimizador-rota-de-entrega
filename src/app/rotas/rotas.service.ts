@@ -1,7 +1,12 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { IRotasRepository } from '../../repositories/IRotasRepository'
-import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from '../../repositories/tokens'
-import { IPontosRepository } from '../../repositories/IPontosRepository'
+import {
+	IRotasRepository,
+	NestjsIntegrationRotasRepository
+} from '../../repositories/IRotasRepository'
+import {
+	IPontosRepository,
+	NestjsIntegrationPontosRepository
+} from '../../repositories/IPontosRepository'
 import { Pontos } from '../pontos/pontos.entity'
 import { HistoricoRotaResponse } from './rotas.entity'
 import { Types } from 'mongoose'
@@ -42,8 +47,10 @@ interface DeletarRotaDeEntregaUseCaseRequest {
 @Injectable()
 export class RotaService {
 	constructor(
-		@Inject(ROTAS_REPOSITORY) private rotaRepository: IRotasRepository,
-		@Inject(PONTOS_REPOSITORY) private pontosRepository: IPontosRepository
+		@Inject(NestjsIntegrationRotasRepository)
+		private rotaRepository: IRotasRepository,
+		@Inject(NestjsIntegrationPontosRepository)
+		private pontosRepository: IPontosRepository
 	) {}
 	private calcularDistanciasEntrePontos(
 		pontosDeEntrega: Pontos['pontos']

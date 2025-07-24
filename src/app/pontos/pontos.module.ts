@@ -6,8 +6,9 @@ import { Pontos, PontosSchema } from './pontos.entity'
 import { MongoosePontosRepository } from 'src/repositories/mongoose/MongoosePontosRepository'
 import { MongooseRotasRepository } from 'src/repositories/mongoose/MongooseRotasRepository'
 import { Rota, RotaSchema } from 'src/app/rotas/rotas.entity'
-import { PONTOS_REPOSITORY, ROTAS_REPOSITORY } from 'src/repositories/tokens'
 import { TokenModule } from '../token/token.module'
+import { NestjsIntegrationPontosRepository } from 'src/repositories/IPontosRepository'
+import { NestjsIntegrationRotasRepository } from 'src/repositories/IRotasRepository'
 
 @Module({
 	imports: [
@@ -21,14 +22,14 @@ import { TokenModule } from '../token/token.module'
 	providers: [
 		PontoService,
 		{
-			provide: PONTOS_REPOSITORY,
+			provide: NestjsIntegrationPontosRepository,
 			useClass: MongoosePontosRepository
 		},
 		{
-			provide: ROTAS_REPOSITORY,
+			provide: NestjsIntegrationRotasRepository,
 			useClass: MongooseRotasRepository
 		}
 	],
-	exports: [PONTOS_REPOSITORY, ROTAS_REPOSITORY]
+	exports: [NestjsIntegrationPontosRepository, NestjsIntegrationRotasRepository]
 })
 export class PontoModule {}
