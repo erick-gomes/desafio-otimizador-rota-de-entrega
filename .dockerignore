@@ -12,4 +12,4 @@ k8s
 *.spec.ts
 *.test.ts
 jest.config.js
-src/points-service/
+apps/points-service/
