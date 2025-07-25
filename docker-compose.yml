@@ -13,11 +13,9 @@ services:
     build: ./apps/points-service
     container_name: points-service
     ports:
-      - '3001:3001'
       - '3002:3002'
     environment:
       - DATABASE_URL=mongodb://mongo:27017/points-service
-      - PORT=3001
       - TCP_PORT=3002
     depends_on:
       - mongo

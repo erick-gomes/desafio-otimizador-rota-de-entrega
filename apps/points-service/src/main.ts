@@ -5,12 +5,8 @@ import { Transport } from '@nestjs/microservices';
 import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
-  // Criando a aplicação HTTP
-  const app = await NestFactory.create(AppModule);
-  app.useGlobalPipes(new ValidationPipe());
-
-  // Configurando o microserviço TCP
-  app.connectMicroservice({
+  // Criando apenas o microserviço TCP
+  const app = await NestFactory.createMicroservice(AppModule, {
     transport: Transport.TCP,
     options: {
       host: '0.0.0.0',
@@ -18,11 +14,9 @@ async function bootstrap() {
     },
   });
 
-  // Iniciando ambos os serviços
-  await app.startAllMicroservices();
-  await app.listen(Number(process.env.PORT) || 3001, '0.0.0.0', () => {
-    console.log(`Points Service HTTP rodando na porta ${process.env.PORT || 3001}`);
-    console.log(`Points Service TCP rodando na porta ${process.env.TCP_PORT || 3002}`);
-  });
+  app.useGlobalPipes(new ValidationPipe());
+
+  await app.listen();
+  console.log(`Points Service TCP rodando na porta ${process.env.TCP_PORT || 3002}`);
 }
 bootstrap();

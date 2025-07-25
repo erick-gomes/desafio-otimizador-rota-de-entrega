@@ -1,22 +1,24 @@
-import { Controller, Get } from '@nestjs/common';
-import { 
-  HealthCheck, 
-  HealthCheckService, 
-  MongooseHealthIndicator 
-} from '@nestjs/terminus';
+import { Controller } from '@nestjs/common';
+import { MessagePattern } from '@nestjs/microservices';
+import { InjectConnection } from '@nestjs/mongoose';
+import { Connection } from 'mongoose';
 
-@Controller('health')
+@Controller()
 export class HealthController {
-  constructor(
-    private health: HealthCheckService,
-    private mongooseHealth: MongooseHealthIndicator,
-  ) {}
+  constructor(@InjectConnection() private connection: Connection) {}
 
-  @Get()
-  @HealthCheck()
-  check() {
-    return this.health.check([
-      () => this.mongooseHealth.pingCheck('mongodb'),
-    ]);
+  @MessagePattern('health_check')
+  async checkHealth() {
+    const mongoStatus = this.connection.readyState === 1 ? 'connected' : 'disconnected';
+    
+    return {
+      status: mongoStatus === 'connected' ? 'ok' : 'error',
+      timestamp: new Date().toISOString(),
+      service: 'points-service',
+      database: {
+        status: mongoStatus,
+        name: this.connection.name
+      }
+    };
   }
 }
