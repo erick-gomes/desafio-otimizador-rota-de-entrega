@@ -27,6 +27,24 @@
       "compilerOptions": {
         "tsConfigPath": "apps/desafio-otimizador-rota-de-entrega/tsconfig.app.json"
       }
+    },
+    "points-service": {
+      "type": "application",
+      "root": "apps/points-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/points-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/points-service/tsconfig.app.json"
+      }
+    },
+    "route-optimization-service": {
+      "type": "application",
+      "root": "apps/route-optimization-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/route-optimization-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/route-optimization-service/tsconfig.app.json"
+      }
     }
   }
 }
