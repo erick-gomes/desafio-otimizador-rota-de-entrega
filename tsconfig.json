@@ -18,9 +18,18 @@
     "strictBindCallApply": false,
     "noFallthroughCasesInSwitch": false,
     "paths": {
-      "@/*": [
-        "src/*"
+      "@single-repo/*": [
+        "apps/desafio-otimizador-rota-de-entrega/*"
+      ],
+      "@api-gateway/*": [
+        "apps/api-gateway/*"
+      ],
+      "@points-service/*": [
+        "apps/points-service/*"
+      ],
+      "@route-optimization-service/*": [
+        "apps/route-optimization-service/*"
       ]
-    },
+    }
   }
 }
