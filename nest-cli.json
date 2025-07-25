@@ -1,8 +1,50 @@
 {
   "$schema": "https://json.schemastore.org/nest-cli",
   "collection": "@nestjs/schematics",
-  "sourceRoot": "src",
+  "sourceRoot": "apps/desafio-otimizador-rota-de-entrega/src",
   "compilerOptions": {
-    "deleteOutDir": true
+    "deleteOutDir": true,
+    "webpack": true,
+    "tsConfigPath": "apps/desafio-otimizador-rota-de-entrega/tsconfig.app.json"
+  },
+  "monorepo": true,
+  "root": "apps/desafio-otimizador-rota-de-entrega",
+  "projects": {
+    "api-gateway": {
+      "type": "application",
+      "root": "apps/api-gateway",
+      "entryFile": "main",
+      "sourceRoot": "apps/api-gateway/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/api-gateway/tsconfig.app.json"
+      }
+    },
+    "desafio-otimizador-rota-de-entrega": {
+      "type": "application",
+      "root": "apps/desafio-otimizador-rota-de-entrega",
+      "entryFile": "main",
+      "sourceRoot": "apps/desafio-otimizador-rota-de-entrega/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/desafio-otimizador-rota-de-entrega/tsconfig.app.json"
+      }
+    },
+    "points-service": {
+      "type": "application",
+      "root": "apps/points-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/points-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/points-service/tsconfig.app.json"
+      }
+    },
+    "route-optimization-service": {
+      "type": "application",
+      "root": "apps/route-optimization-service",
+      "entryFile": "main",
+      "sourceRoot": "apps/route-optimization-service/src",
+      "compilerOptions": {
+        "tsConfigPath": "apps/route-optimization-service/tsconfig.app.json"
+      }
+    }
   }
 }
