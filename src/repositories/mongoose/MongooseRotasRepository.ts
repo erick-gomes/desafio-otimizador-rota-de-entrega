@@ -2,9 +2,9 @@ import { Injectable } from '@nestjs/common'
 import type { IRotasRepository } from '../IRotasRepository'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model, Types } from 'mongoose'
-import { RotaDocument } from 'src/app/rotas/rota.schema'
-import { Rota } from 'src/app/rotas/rota.entity'
-import { RotaMapper } from 'src/app/rotas/rota.mapper'
+import { RotaDocument } from '@/apps/rotas/rota.schema'
+import { Rota } from '@/apps/rotas/rota.entity'
+import { RotaMapper } from '@/apps/rotas/rota.mapper'
 
 @Injectable()
 export class MongooseRotasRepository implements IRotasRepository {

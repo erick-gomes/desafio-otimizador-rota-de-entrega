@@ -1,4 +1,4 @@
-import { Rota } from 'src/app/rotas/rota.entity'
+import { Rota } from '@/apps/rotas/rota.entity'
 import type { IRotasRepository } from '../IRotasRepository'
 import { Types } from 'mongoose'
 
