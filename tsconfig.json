@@ -21,6 +21,12 @@
       "@api-gateway/*": [
         "apps/api-gateway/*"
       ],
+      "@app/common": [
+        "libs/common/src"
+      ],
+      "@app/common/*": [
+        "libs/common/src/*"
+      ],
       "@points-service/*": [
         "apps/points-service/*"
       ],
