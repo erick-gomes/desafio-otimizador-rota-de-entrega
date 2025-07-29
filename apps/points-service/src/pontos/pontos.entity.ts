@@ -1,6 +1,6 @@
-import { Entity } from '@single-repo/src/core/Entity'
+import { Entity } from '@app/common/core/Entity'
+import { UniqueEntityID } from '@app/common/core/UniqueEntityId'
 import { Ponto } from './ponto.entity'
-import { UniqueEntityID } from '@single-repo/src/core/UniqueEntityId'
 
 export interface PontosProps {
 	pontos: Ponto[]
