@@ -10,7 +10,9 @@ services:
       - mongo
     restart: unless-stopped
   points-service:
-    build: ./apps/points-service
+    build:
+      context: .
+      dockerfile: apps/points-service/Dockerfile
     container_name: points-service
     ports:
       - '3002:3002'
