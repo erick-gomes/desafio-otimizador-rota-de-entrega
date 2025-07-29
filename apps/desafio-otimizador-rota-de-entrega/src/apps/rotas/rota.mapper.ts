@@ -1,5 +1,5 @@
 import { Types } from 'mongoose'
-import { UniqueEntityID } from '@single-repo/src/core/UniqueEntityId'
+import { UniqueEntityID } from '@app/common/core/UniqueEntityId'
 import { Rota } from './rota.entity'
 import { RotaDocument } from './rota.schema'
 
