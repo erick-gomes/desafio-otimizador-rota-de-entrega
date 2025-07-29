@@ -1,6 +1,6 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
 import { Types } from 'mongoose'
-import { AbstractDocument } from '@single-repo/src/core/AbstractDocument'
+import { AbstractDocument } from '@app/common/core/AbstractDocument'
 
 @Schema({ collection: 'pontos' })
 export class PontosDocument extends AbstractDocument {
