@@ -12,7 +12,7 @@ import { HealthModule } from './health/health.module'
 		MongooseModule.forRootAsync({
 			imports: [ConfigModule],
 			inject: [ConfigService],
-			useFactory: async (configService: ConfigService) => ({
+			useFactory: (configService: ConfigService) => ({
 				uri: configService.get<string>('DATABASE_URL')
 			})
 		}),
