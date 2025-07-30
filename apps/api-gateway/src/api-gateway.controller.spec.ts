@@ -1,22 +1,36 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { ApiGatewayController } from './api-gateway.controller';
-import { ApiGatewayService } from './api-gateway.service';
+import { RotasController } from '../src/rotas.controller';
+import { HttpService } from '@nestjs/axios';
+import { of } from 'rxjs';
 
-describe('ApiGatewayController', () => {
-  let apiGatewayController: ApiGatewayController;
+describe('RotasController', () => {
+  let controller: RotasController;
+  let httpService: HttpService;
 
   beforeEach(async () => {
-    const app: TestingModule = await Test.createTestingModule({
-      controllers: [ApiGatewayController],
-      providers: [ApiGatewayService],
+    const module: TestingModule = await Test.createTestingModule({
+      controllers: [RotasController],
+      providers: [
+        {
+          provide: HttpService,
+          useValue: {
+            get: jest.fn().mockReturnValue(of({ data: [{ rota: 'rota-mock' }] })),
+          },
+        },
+      ],
     }).compile();
 
-    apiGatewayController = app.get<ApiGatewayController>(ApiGatewayController);
+    controller = module.get<RotasController>(RotasController);
+    httpService = module.get<HttpService>(HttpService);
   });
 
-  describe('root', () => {
-    it('should return "Hello World!"', () => {
-      expect(apiGatewayController.getHello()).toBe('Hello World!');
-    });
+  it('deve estar definido', () => {
+    expect(controller).toBeDefined();
+  });
+
+  it('deve retornar as rotas mockadas do microserviço', async () => {
+    const result = await controller.getRotas();
+    expect(result).toEqual([{ rota: 'rota-mock' }]);
+    expect(httpService.get).toHaveBeenCalledWith('http://rotas-service:3002/rotas');
   });
 });
