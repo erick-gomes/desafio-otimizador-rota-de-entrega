@@ -32,7 +32,7 @@ export class ApiGatewayController {
 	// GET /pontos/:id
 	@UsePipes(new ValidationPipe())
 	@Get('pontos/:id')
-	async lerPontos(@Param() params: LerPontosDto) {
+	async getPontoPorId(@Param() params: LerPontosDto) {
 		const { id } = params
 
 		const conjuntoDePontosObserver = this.pointsServiceClient.send<
