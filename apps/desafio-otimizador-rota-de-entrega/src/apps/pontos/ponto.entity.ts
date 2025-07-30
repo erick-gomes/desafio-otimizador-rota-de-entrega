@@ -1,5 +1,5 @@
-import { Entity } from '@single-repo/src/core/Entity'
-import { UniqueEntityID } from '@single-repo/src/core/UniqueEntityId'
+import { Entity } from '@app/common/core/Entity'
+import { UniqueEntityID } from '@app/common/core/UniqueEntityId'
 
 export interface PontoProps {
 	x: number

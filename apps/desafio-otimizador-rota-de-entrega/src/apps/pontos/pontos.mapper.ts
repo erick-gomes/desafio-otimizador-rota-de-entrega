@@ -1,4 +1,4 @@
-import { UniqueEntityID } from '@single-repo/src/core/UniqueEntityId'
+import { UniqueEntityID } from '@app/common/core/UniqueEntityId'
 import { Ponto } from './ponto.entity'
 import { Pontos } from './pontos.entity'
 import { PontosDocument } from './pontos.schema'
