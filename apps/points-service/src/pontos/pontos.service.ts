@@ -7,6 +7,14 @@ import {
 	NestjsIntegrationPontosRepository
 } from '../repositories/IPontosRepository'
 import { Ponto } from './ponto.entity'
+import {
+	SalvarPontosPayload,
+	SalvarPontosResponse,
+	LerPontosPayload,
+	LerPontosResponse,
+	AtualizarPontosPayload,
+	AtualizarPontosResponse
+} from '@app/common/contracts/points.contract'
 
 interface LerPontosUseCaseRequest {
 	id: string
@@ -42,40 +50,43 @@ export class PontoService {
 		@Inject(NestjsIntegrationPontosRepository)
 		private readonly pontosRepository: IPontosRepository
 	) {}
-	async lerPontos({
-		id
-	}: LerPontosUseCaseRequest): Promise<LerPontosUseCaseResponse> {
-		const conjuntoDePontos = await this.pontosRepository.findById(id)
+	async lerPontos(payload: LerPontosPayload): Promise<LerPontosResponse> {
+		const conjuntoDePontos = await this.pontosRepository.findById(payload.id)
 		if (!conjuntoDePontos) {
 			throw new NotFoundException('Pontos de entrega não encontrado.')
 		}
 		return {
 			id: conjuntoDePontos.id.toString(),
-			pontos: conjuntoDePontos.pontos
+			pontos: conjuntoDePontos.pontos.map((ponto) => ({
+				id: ponto.id.toString(),
+				x: ponto.x,
+				y: ponto.y
+			}))
 		}
 	}
-	async salvarPontos({
-		pontos
-	}: SalvarPontosUseCaseRequest): Promise<SalvarPontosUseCaseResponse> {
+
+	async salvarPontos(
+		payload: SalvarPontosPayload
+	): Promise<SalvarPontosResponse> {
 		const pontosEntity = Pontos.create({
-			pontos: pontos.map((ponto) => Ponto.create(ponto))
+			pontos: payload.pontos.map((ponto) => Ponto.create(ponto))
 		})
 		const pontosInseridos = await this.pontosRepository.create(pontosEntity)
 		return {
 			id: pontosInseridos.id.toString(),
-			ids: pontosInseridos.pontos.map((ponto) => ponto.id.toString())
+			ids: pontosInseridos.pontos.map((ponto) => ponto.id.toString()),
+			message: 'Pontos cadastrados com sucesso.'
 		}
 	}
 
-	async atualizarPontos({
-		id,
-		pontos
-	}: AtualizarPontosUseCaseRequest): Promise<AtualizarPontosUseCaseResponse> {
+	async atualizarPontos(
+		payload: AtualizarPontosPayload
+	): Promise<AtualizarPontosResponse> {
 		const pontosEntity = Pontos.create({
-			pontos: pontos.map((ponto) => Ponto.create(ponto))
+			pontos: payload.pontos.map((ponto) => Ponto.create(ponto))
 		})
 		const conjuntoDePontos = await this.pontosRepository.update(
-			id,
+			payload.id,
 			pontosEntity
 		)
 
@@ -85,7 +96,11 @@ export class PontoService {
 
 		return {
 			id: conjuntoDePontos.id.toString(),
-			pontos: conjuntoDePontos.pontos
+			pontos: conjuntoDePontos.pontos.map((ponto) => ({
+				id: ponto.id.toString(),
+				x: ponto.x,
+				y: ponto.y
+			}))
 		}
 	}
 }
