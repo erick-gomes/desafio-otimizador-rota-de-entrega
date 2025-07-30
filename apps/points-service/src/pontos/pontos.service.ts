@@ -5,11 +5,7 @@ import { PatchPontoDto } from './dtos/patch-pontos.dto'
 import {
 	IPontosRepository,
 	NestjsIntegrationPontosRepository
-} from '@single-repo/src/repositories/IPontosRepository'
-import {
-	IRotasRepository,
-	NestjsIntegrationRotasRepository
-} from '@single-repo/src/repositories/IRotasRepository'
+} from '../repositories/IPontosRepository'
 import { Ponto } from './ponto.entity'
 
 interface LerPontosUseCaseRequest {
@@ -44,9 +40,7 @@ interface AtualizarPontosUseCaseResponse {
 export class PontoService {
 	constructor(
 		@Inject(NestjsIntegrationPontosRepository)
-		private readonly pontosRepository: IPontosRepository,
-		@Inject(NestjsIntegrationRotasRepository)
-		private readonly rotasRepository: IRotasRepository
+		private readonly pontosRepository: IPontosRepository
 	) {}
 	async lerPontos({
 		id
@@ -87,16 +81,6 @@ export class PontoService {
 
 		if (!conjuntoDePontos) {
 			throw new NotFoundException('Pontos de entrega não encontrado.')
-		}
-
-		const rotaExistente = await this.rotasRepository.findByPontosId(id)
-		if (rotaExistente) {
-			await this.rotasRepository.deleteById(rotaExistente.id.toString())
-			return {
-				id: conjuntoDePontos.id.toString(),
-				pontos: conjuntoDePontos.pontos,
-				message: 'Rota removida devido à atualização dos pontos.'
-			}
 		}
 
 		return {

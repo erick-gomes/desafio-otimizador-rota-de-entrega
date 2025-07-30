@@ -3,21 +3,14 @@ import { PontosController } from './pontos.controller'
 import { PontoService } from './pontos.service'
 import { MongooseModule } from '@nestjs/mongoose'
 import { PontosDocument, PontosSchema } from './pontos.schema'
-import { MongoosePontosRepository } from '@single-repo/src/repositories/mongoose/MongoosePontosRepository'
-import { MongooseRotasRepository } from '@single-repo/src/repositories/mongoose/MongooseRotasRepository'
-import {
-	RotaDocument,
-	RotaSchema
-} from '@single-repo/src/apps/rotas/rota.schema'
+import { MongoosePontosRepository } from '../repositories/mongoose/MongoosePontosRepository'
 import { TokenModule } from '../token/token.module'
-import { NestjsIntegrationPontosRepository } from '@single-repo/src/repositories/IPontosRepository'
-import { NestjsIntegrationRotasRepository } from '@single-repo/src/repositories/IRotasRepository'
+import { NestjsIntegrationPontosRepository } from '../repositories/IPontosRepository'
 
 @Module({
 	imports: [
 		MongooseModule.forFeature([
-			{ name: PontosDocument.name, schema: PontosSchema },
-			{ name: RotaDocument.name, schema: RotaSchema }
+			{ name: PontosDocument.name, schema: PontosSchema }
 		]),
 		TokenModule
 	],
@@ -27,12 +20,8 @@ import { NestjsIntegrationRotasRepository } from '@single-repo/src/repositories/
 		{
 			provide: NestjsIntegrationPontosRepository,
 			useClass: MongoosePontosRepository
-		},
-		{
-			provide: NestjsIntegrationRotasRepository,
-			useClass: MongooseRotasRepository
 		}
 	],
-	exports: [NestjsIntegrationPontosRepository, NestjsIntegrationRotasRepository]
+	exports: [NestjsIntegrationPontosRepository]
 })
 export class PontoModule {}

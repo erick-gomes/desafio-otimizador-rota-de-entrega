@@ -7,7 +7,7 @@ import { Connection } from 'mongoose'
 export class HealthController {
 	constructor(@InjectConnection() private connection: Connection) {}
 
-	@MessagePattern('health_check')
+	@MessagePattern({ cmd: 'health_check' })
 	async checkHealth() {
 		const mongoStatus =
 			this.connection.readyState === 1 ? 'connected' : 'disconnected'

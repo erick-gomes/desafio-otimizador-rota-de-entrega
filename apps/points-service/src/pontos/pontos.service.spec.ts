@@ -1,28 +1,20 @@
 import { Test, type TestingModule } from '@nestjs/testing'
 import { PontoService } from './pontos.service'
 import { InMemoryPontosRepository } from '../repositories/in-memory/InMemoryPontosRepository'
-import { InMemoryRotasRepository } from '../repositories/in-memory/InMemoryRotasRepository'
-import { NestjsIntegrationPontosRepository } from '@single-repo/src/repositories/IPontosRepository'
-import { NestjsIntegrationRotasRepository } from '@single-repo/src/repositories/IRotasRepository'
+import { NestjsIntegrationPontosRepository } from '../repositories/IPontosRepository'
 
 describe('PontosService', () => {
 	let systemUnderTest: PontoService
 	let pontosRepository: InMemoryPontosRepository
-	let rotasRepository: InMemoryRotasRepository
 
 	beforeEach(async () => {
 		pontosRepository = new InMemoryPontosRepository()
-		rotasRepository = new InMemoryRotasRepository()
 		const module: TestingModule = await Test.createTestingModule({
 			providers: [
 				PontoService,
 				{
 					provide: NestjsIntegrationPontosRepository,
 					useValue: pontosRepository
-				},
-				{
-					provide: NestjsIntegrationRotasRepository,
-					useValue: rotasRepository
 				}
 			]
 		}).compile()
