@@ -1,6 +1,7 @@
-import { Controller, Get } from '@nestjs/common'
-import { MessagePattern } from '@nestjs/microservices'
+import { Controller } from '@nestjs/common'
+import { MessagePattern, Payload } from '@nestjs/microservices'
 import { RouteOptimizationServiceService } from './route-optimization-service.service'
+import { EncontrarRotaDto } from '@app/common/dtos/route-optimization-service/get-rota.dto'
 
 @Controller()
 export class RouteOptimizationServiceController {
@@ -8,13 +9,18 @@ export class RouteOptimizationServiceController {
 		private readonly routeOptimizationServiceService: RouteOptimizationServiceService
 	) {}
 
-	@Get()
-	getHello(): string {
-		return this.routeOptimizationServiceService.getHello()
-	}
-
-	@MessagePattern({ cmd: 'optimize_route' })
-	optimizeRoute(): any {
-		return { optimized: true, route: ['Ponto A', 'Ponto B'] }
+	@MessagePattern('otimizar-rota')
+	async otimizarRota(@Payload() pontos: EncontrarRotaDto) {
+		const { pontosId } = pontos
+		const { ordemRota, distanciaTotal, id } =
+			await this.routeOptimizationServiceService.calcularMelhorRotaDeEntrega({
+				pontosId
+			})
+		return {
+			id,
+			message: 'Rota de entrega encontrada com sucesso.',
+			ordemRota,
+			distanciaTotal
+		}
 	}
 }
