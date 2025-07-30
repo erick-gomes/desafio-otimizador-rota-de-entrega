@@ -1,19 +1,23 @@
-import { IsNotEmpty, IsString } from 'class-validator'
+import { IsNotEmpty, IsString, IsNumber, IsDefined } from 'class-validator';
 
 export class PatchPontoDto {
-	@IsString()
-	@IsNotEmpty()
-	id: string
+  @IsString()
+  @IsNotEmpty()
+  id: string;
 
-	@IsNotEmpty()
-	x: number
+  @IsNumber()
+  @IsDefined()
+  x: number;
 
-	@IsNotEmpty()
-	y: number
+  @IsNumber()
+  @IsDefined()
+  y: number;
 }
+
 
 export class PatchPontosParamsDto {
-	@IsString()
-	@IsNotEmpty()
-	id: string
+  @IsString()
+  @IsNotEmpty()
+  id: string;
 }
+

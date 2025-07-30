@@ -11,7 +11,9 @@ services:
     restart: unless-stopped
 
   pontos-service:
-    build: ./src/app/pontos
+    build:
+      context: .
+      dockerfile: apps/points-service/Dockerfile
     container_name: pontos-service
     ports:
       - '3001:3001'
@@ -20,7 +22,9 @@ services:
     restart: unless-stopped
 
   rotas-service:
-    build: ./src/app/rotas
+    build:
+      context: .
+      dockerfile: apps/route-optimization-service/Dockerfile
     container_name: rotas-service
     ports:
       - '3002:3002'
@@ -29,7 +33,9 @@ services:
     restart: unless-stopped
 
   gateway:
-    build: ./src/gatway
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
     container_name: gateway
     ports:
       - '3000:3000'
