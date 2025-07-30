@@ -1,8 +1,11 @@
 import {
+	Body,
 	Controller,
 	Get,
 	Inject,
 	Param,
+	ParseArrayPipe,
+	Post,
 	UsePipes,
 	ValidationPipe
 } from '@nestjs/common'
@@ -13,6 +16,8 @@ import {
 } from './microservices.constants'
 import { LerPontosDto } from './dtos/get-pontos.dto'
 import { firstValueFrom } from 'rxjs'
+import { ArrayMinSizePipe } from './pipes/array-min-size.pipe'
+import { CreatePontoDto } from './dtos/create-ponto.dto'
 
 @Controller()
 export class ApiGatewayController {
@@ -23,7 +28,7 @@ export class ApiGatewayController {
 	) {}
 
 	@UsePipes(new ValidationPipe())
-	@Get(':id')
+	@Get('pontos/:id')
 	async lerPontos(@Param() params: LerPontosDto) {
 		const { id } = params
 		const conjuntoDePontosObserver = this.pointsServiceClient.send<
@@ -38,6 +43,28 @@ export class ApiGatewayController {
 				x: ponto.x,
 				y: ponto.y
 			}))
+		}
+	}
+
+	@UsePipes(
+		new ArrayMinSizePipe(1),
+		new ParseArrayPipe({
+			whitelist: true,
+			forbidNonWhitelisted: true,
+			items: CreatePontoDto
+		})
+	)
+	@Post('pontos')
+	async salvarPontos(@Body() body: CreatePontoDto[]) {
+		const conjuntoDePontosObserver = this.pointsServiceClient.send<
+			{ id: string; ids: string[] },
+			{ pontos: CreatePontoDto[] }
+		>({ cmd: 'create_points' }, { pontos: body })
+		const { id, ids } = await firstValueFrom(conjuntoDePontosObserver)
+		return {
+			message: 'Pontos cadastrados com sucesso.',
+			id,
+			ids
 		}
 	}
 }
