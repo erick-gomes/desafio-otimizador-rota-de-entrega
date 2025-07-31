@@ -4,7 +4,7 @@ import { firstValueFrom } from 'rxjs'
 async function main() {
 	const client = ClientProxyFactory.create({
 		transport: Transport.TCP,
-		options: { host: 'localhost', port: 3002 }
+		options: { host: 'localhost', port: 3001 }
 	})
 
 	const response = await firstValueFrom(

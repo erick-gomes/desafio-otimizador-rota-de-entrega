@@ -1,27 +1,6 @@
+version: '3.8'
+
 services:
-  app:
-    build: .
-    container_name: nestjs-app
-    ports:
-      - '3000:3000'
-    environment:
-      - DATABASE_URL=${DATABASE_URL}
-    depends_on:
-      - mongo
-    restart: unless-stopped
-  points-service:
-    build:
-      context: .
-      dockerfile: apps/points-service/Dockerfile
-    container_name: points-service
-    ports:
-      - '3002:3002'
-    environment:
-      - DATABASE_URL=mongodb://mongo:27017/points-service
-      - TCP_PORT=3002
-    depends_on:
-      - mongo
-    restart: unless-stopped
   mongo:
     image: mongo:7
     container_name: mongo
@@ -30,5 +9,43 @@ services:
     volumes:
       - mongo_data:/data/db
     restart: unless-stopped
+
+  pontos-service:
+    build:
+      context: .
+      dockerfile: apps/points-service/Dockerfile
+    container_name: pontos-service
+    ports:
+      - '3001:3001'
+    environment:
+      - TCP_PORT=3001
+      - DATABASE_URL=mongodb://mongo:27017/points-service
+    depends_on:
+      - mongo
+    restart: unless-stopped
+
+  rotas-service:
+    build:
+      context: .
+      dockerfile: apps/route-optimization-service/Dockerfile
+    container_name: rotas-service
+    ports:
+      - '3002:3002'
+    depends_on:
+      - pontos-service
+    restart: unless-stopped
+
+  gateway:
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+    container_name: gateway
+    ports:
+      - '3000:3000'
+    depends_on:
+      - pontos-service
+      - rotas-service
+    restart: unless-stopped
+
 volumes:
   mongo_data:
