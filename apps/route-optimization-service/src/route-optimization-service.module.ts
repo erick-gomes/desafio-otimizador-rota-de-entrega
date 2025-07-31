@@ -29,8 +29,8 @@ import { SERVICE_POINTS_SERVICE } from './microservice.provider'
 				useFactory: (configService: ConfigService) => ({
 					transport: Transport.TCP,
 					options: {
-						host: configService.get('TCP_HOST'),
-						port: configService.get('TCP_PORT')
+						host: configService.get('TCP_POINTS_HOST'),
+						port: configService.get('TCP_POINTS_PORT')
 					}
 				}),
 				inject: [ConfigService]

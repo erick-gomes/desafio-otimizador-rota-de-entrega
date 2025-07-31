@@ -26,13 +26,13 @@ services:
 
   rotas-service:
     build:
-      context: .
+      context: ./apps/route-optimization-service
       dockerfile: apps/route-optimization-service/Dockerfile
     container_name: rotas-service
-    ports:
-      - '3002:3002'
+    env_file:
+      - apps/route-optimization-service/.env
     depends_on:
-      - pontos-service
+      - mongo
     restart: unless-stopped
 
   gateway:
