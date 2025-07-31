@@ -1,10 +1,18 @@
 import { Controller, UsePipes, ValidationPipe } from '@nestjs/common'
 import { PontoService } from './pontos.service'
-import { CreatePontoDto } from './dtos/create-ponto.dto'
+import { CreatePontoDto } from '@app/common/dtos/points-service/create-ponto.dto'
 import { ArrayMinSizePipe } from './pipes/array-min-size.pipe'
-import { LerPontosDto } from './dtos/get-pontos.dto'
-import { PatchPontoDto, PatchPontosParamsDto } from './dtos/patch-pontos.dto'
+import { LerPontosDto } from '@app/common/dtos/points-service/get-pontos.dto'
+import {
+	PatchPontoDto,
+	PatchPontosParamsDto
+} from '@app/common/dtos/points-service/patch-pontos.dto'
 import { MessagePattern } from '@nestjs/microservices'
+import {
+	LerPontosResponse,
+	SalvarPontosResponse,
+	AtualizarPontosResponse
+} from '@app/common/contracts/points.contract'
 
 @Controller()
 export class PontosController {
@@ -12,28 +20,14 @@ export class PontosController {
 
 	@UsePipes(new ValidationPipe())
 	@MessagePattern({ cmd: 'ler-pontos' })
-	async lerPontos(params: LerPontosDto) {
-		const { id } = params
-		const conjuntoDePontos = await this.pontoService.lerPontos({ id })
-		return {
-			id: conjuntoDePontos.id,
-			pontos: conjuntoDePontos.pontos.map((ponto) => ({
-				id: ponto.id.toString(),
-				x: ponto.x,
-				y: ponto.y
-			}))
-		}
+	async lerPontos(params: LerPontosDto): Promise<LerPontosResponse> {
+		return this.pontoService.lerPontos({ id: params.id })
 	}
 
 	@UsePipes(new ValidationPipe(), new ArrayMinSizePipe(1))
 	@MessagePattern({ cmd: 'salvar-pontos' })
-	async salvarPontos(body: CreatePontoDto[]) {
-		const { id, ids } = await this.pontoService.salvarPontos({ pontos: body })
-		return {
-			message: 'Pontos cadastrados com sucesso.',
-			id,
-			ids
-		}
+	async salvarPontos(body: CreatePontoDto[]): Promise<SalvarPontosResponse> {
+		return this.pontoService.salvarPontos({ pontos: body })
 	}
 
 	@UsePipes(new ValidationPipe())
@@ -41,23 +35,11 @@ export class PontosController {
 	async atualizarPontos(payload: {
 		params: PatchPontosParamsDto
 		body: PatchPontoDto[]
-	}) {
-		const { params, body } = payload
-		// Aplica o ArrayMinSizePipe manualmente
-		new ArrayMinSizePipe(1).transform(body)
-		const { id } = params
-		const resultado = await this.pontoService.atualizarPontos({
-			id,
-			pontos: body
+	}): Promise<AtualizarPontosResponse> {
+		new ArrayMinSizePipe(1).transform(payload.body)
+		return this.pontoService.atualizarPontos({
+			id: payload.params.id,
+			pontos: payload.body
 		})
-		return {
-			id: resultado.id,
-			pontos: resultado.pontos.map((ponto) => ({
-				id: ponto.id.toString(),
-				x: ponto.x,
-				y: ponto.y,
-				...(resultado.message ? { message: resultado.message } : {})
-			}))
-		}
 	}
 }

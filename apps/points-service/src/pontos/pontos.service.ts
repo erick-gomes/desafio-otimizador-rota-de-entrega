@@ -1,7 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { CreatePontoDto } from './dtos/create-ponto.dto'
 import { Pontos } from './pontos.entity'
-import { PatchPontoDto } from './dtos/patch-pontos.dto'
 import {
 	IPontosRepository,
 	NestjsIntegrationPontosRepository
@@ -15,34 +13,6 @@ import {
 	AtualizarPontosPayload,
 	AtualizarPontosResponse
 } from '@app/common/contracts/points.contract'
-
-interface LerPontosUseCaseRequest {
-	id: string
-}
-
-interface LerPontosUseCaseResponse {
-	id: string
-	pontos: Ponto[]
-}
-
-interface SalvarPontosUseCaseRequest {
-	pontos: CreatePontoDto[]
-}
-interface SalvarPontosUseCaseResponse {
-	id: string
-	ids: string[]
-}
-
-interface AtualizarPontosUseCaseRequest {
-	id: string
-	pontos: PatchPontoDto[]
-}
-
-interface AtualizarPontosUseCaseResponse {
-	id: string
-	pontos: Ponto[]
-	message?: string
-}
 
 @Injectable()
 export class PontoService {

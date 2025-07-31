@@ -9,11 +9,11 @@ export interface CriarPontosResponse {
 }
 
 export interface BuscarRotaRequest {
-	id: string
+	pontosId: string
 }
 
 export interface BuscarRotaResponse {
-	id: string
+	pontosId: string
 	ordemRota: string[]
 	distanciaTotal: number
 	message?: string
