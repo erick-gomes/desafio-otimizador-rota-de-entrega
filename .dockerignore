@@ -1,0 +1,12 @@
+node_modules
+apps/points-service/node_modules
+dist
+coverage
+.git
+*.log
+*.md
+.github
+k8s
+*.spec.ts
+*.test.ts
+jest.config.js
