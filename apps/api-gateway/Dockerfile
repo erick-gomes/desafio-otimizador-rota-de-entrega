@@ -1,5 +1,5 @@
 
-FROM node:18-alpine
+FROM node:20-alpine
 
 
 WORKDIR /app
@@ -15,10 +15,10 @@ RUN npm install --legacy-peer-deps
 COPY . .
 
 
-RUN npm run build
+RUN npm run build api-gateway
 
 
 EXPOSE 3000
 
 
-CMD ["npm", "run", "start:prod"]
+CMD ["node", "dist/apps/api-gateway/main.js"]
