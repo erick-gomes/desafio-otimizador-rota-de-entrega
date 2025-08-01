@@ -1,6 +1,5 @@
-import { Rota } from '@single-repo/src/apps/rotas/rota.entity'
+import { Rota } from '@app/common/entities/rota.entity'
 import type { IRotasRepository } from '../IRotasRepository'
-import { Types } from 'mongoose'
 
 export class InMemoryRotasRepository implements IRotasRepository {
 	private rotas: Rota[] = []

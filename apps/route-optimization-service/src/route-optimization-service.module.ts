@@ -21,7 +21,7 @@ import { SERVICE_POINTS_SERVICE } from './microservice.provider'
 	imports: [
 		ConfigModule.forRoot({
 			isGlobal: true,
-			envFilePath: '.env'
+			envFilePath: 'apps/route-optimization-service/.env'
 		}),
 		ClientsModule.registerAsync([
 			{

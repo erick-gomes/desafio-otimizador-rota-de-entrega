@@ -38,7 +38,7 @@ export class ApiGatewayController {
 		const conjuntoDePontosObserver = this.pointsServiceClient.send<
 			{ id: string; pontos: Array<{ id: string; x: number; y: number }> },
 			LerPontosDto
-		>({ cmd: 'get_points' }, { id })
+		>({ cmd: 'ler-pontos' }, { id })
 
 		const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
 
@@ -66,7 +66,7 @@ export class ApiGatewayController {
 		const conjuntoDePontosObserver = this.pointsServiceClient.send<
 			{ id: string; ids: string[] },
 			{ pontos: CreatePontoDto[] }
-		>({ cmd: 'create_points' }, { pontos: body })
+		>({ cmd: 'salvar-pontos' }, { pontos: body })
 
 		const { id, ids } = await firstValueFrom(conjuntoDePontosObserver)
 
@@ -86,7 +86,7 @@ export class ApiGatewayController {
 		const rotaOtimizadaObserver = this.routeOptimizationServiceClient.send<
 			{ rota: Array<{ x: number; y: number }>; distancia: number },
 			{ id: string }
-		>({ cmd: 'optimize_route' }, { id })
+		>({ cmd: 'otimizar-rota' }, { id })
 
 		const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
 

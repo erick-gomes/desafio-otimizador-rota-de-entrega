@@ -1,7 +1,7 @@
-import { Pontos } from '../../pontos/pontos.entity'
+import { Pontos } from '@app/common/entities/pontos.entity'
 import type { IPontosRepository } from '../IPontosRepository'
 import { Types } from 'mongoose'
-import { Ponto } from '../../pontos/ponto.entity'
+import { Ponto } from '@app/common/entities/ponto.entity'
 
 export class InMemoryPontosRepository implements IPontosRepository {
 	private pontos: Pontos[] = []
