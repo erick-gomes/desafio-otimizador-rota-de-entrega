@@ -1,7 +1,7 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { CreatePontoDto } from './dtos/create-ponto.dto'
+import { CreatePontoDto } from '@app/common/dtos/points-service/create-ponto.dto'
 import { Pontos } from '@app/common/entities/pontos.entity'
-import { PatchPontoDto } from './dtos/patch-pontos.dto'
+import { PatchPontoDto } from '@app/common/dtos/points-service/patch-pontos.dto'
 import {
 	IPontosRepository,
 	NestjsIntegrationPontosRepository
