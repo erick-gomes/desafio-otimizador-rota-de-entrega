@@ -1,12 +1,12 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import { CreatePontoDto } from './dtos/create-ponto.dto'
-import { Pontos } from './pontos.entity'
+import { Pontos } from '@app/common/entities/pontos.entity'
 import { PatchPontoDto } from './dtos/patch-pontos.dto'
 import {
 	IPontosRepository,
 	NestjsIntegrationPontosRepository
 } from '../repositories/IPontosRepository'
-import { Ponto } from './ponto.entity'
+import { Ponto } from '@app/common/entities/ponto.entity'
 
 interface LerPontosUseCaseRequest {
 	id: string

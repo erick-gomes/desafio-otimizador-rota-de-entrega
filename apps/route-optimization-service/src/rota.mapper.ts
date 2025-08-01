@@ -1,6 +1,6 @@
 import { Types } from 'mongoose'
 import { UniqueEntityID } from '@app/common/core/UniqueEntityId'
-import { Rota } from './rota.entity'
+import { Rota } from '@app/common/entities/rota.entity'
 import { RotaDocument } from './rota.schema'
 
 export class RotaMapper {
