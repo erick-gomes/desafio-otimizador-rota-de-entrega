@@ -3,7 +3,7 @@ import type { IRotasRepository } from '../IRotasRepository'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
 import { RotaDocument } from '@route-optimization-service/src/rota.schema'
-import { Rota } from '@route-optimization-service/src/rota.entity'
+import { Rota } from '@app/common/entities/rota.entity'
 import { RotaMapper } from '@route-optimization-service/src/rota.mapper'
 
 @Injectable()

@@ -1,14 +1,14 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { Ponto } from '@single-repo/src/apps/pontos/ponto.entity'
+import { Ponto } from '@app/common/entities/ponto.entity'
 import {
 	IRotasRepository,
 	NestjsIntegrationRotasRepository
 } from './repositories/IRotasRepository'
-import { Pontos } from '@single-repo/src/apps/pontos/pontos.entity'
+import { Pontos } from '@app/common/entities/pontos.entity'
 import { SERVICE_POINTS_SERVICE } from './microservice.provider'
 import { ClientProxy } from '@nestjs/microservices'
 import { firstValueFrom } from 'rxjs'
-import { Rota } from './rota.entity'
+import { Rota } from '../../../libs/common/src/entities/rota.entity'
 
 type calcularDistanciasEntrePontosResponse = Map<string, Map<string, number>>
 

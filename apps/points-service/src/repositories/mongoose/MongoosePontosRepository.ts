@@ -1,10 +1,10 @@
-import { PontosDocument } from '@single-repo/src/apps/pontos/pontos.schema'
+import { PontosDocument } from '@points-service/src/pontos/pontos.schema'
 import type { IPontosRepository } from '../IPontosRepository'
 import { InjectModel } from '@nestjs/mongoose'
-import { Model, Types } from 'mongoose'
+import { Model } from 'mongoose'
 import { Injectable } from '@nestjs/common'
-import { Pontos } from '@single-repo/src/apps/pontos/pontos.entity'
-import { PontosMapper } from '@single-repo/src/apps/pontos/pontos.mapper'
+import { Pontos } from '@app/common/entities/pontos.entity'
+import { PontosMapper } from '@points-service/src/pontos/pontos.mapper'
 
 @Injectable()
 export class MongoosePontosRepository implements IPontosRepository {

@@ -82,7 +82,6 @@ export class ApiGatewayController {
 			BuscarRotaResponse,
 			BuscarRotaRequest
 		>({ cmd: 'otimizar-rota' }, { pontosId: id })
-
 		const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
 		return rotaOtimizada
 	}

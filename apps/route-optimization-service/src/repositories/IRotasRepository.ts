@@ -1,4 +1,4 @@
-import { Rota } from '@route-optimization-service/src/rota.entity'
+import { Rota } from '@app/common/entities/rota.entity'
 
 export const NestjsIntegrationRotasRepository = Symbol('ROTAS_REPOSITORY')
 export interface IRotasRepository {

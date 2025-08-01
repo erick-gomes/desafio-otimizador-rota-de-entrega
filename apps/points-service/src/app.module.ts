@@ -7,7 +7,8 @@ import { HealthModule } from './health/health.module'
 @Module({
 	imports: [
 		ConfigModule.forRoot({
-			isGlobal: true
+			isGlobal: true,
+			envFilePath: 'apps/points-service/.env'
 		}),
 		MongooseModule.forRootAsync({
 			imports: [ConfigModule],
