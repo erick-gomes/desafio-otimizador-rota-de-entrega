@@ -10,6 +10,6 @@ COPY . .
 
 RUN npm run build points-service
 
-EXPOSE 3002
+EXPOSE 3001
 
 CMD ["node", "dist/apps/points-service/main.js"]
