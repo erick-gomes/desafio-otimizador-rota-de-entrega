@@ -2,7 +2,7 @@ import { Controller } from '@nestjs/common'
 import { MessagePattern, Payload } from '@nestjs/microservices'
 import { RouteOptimizationServiceService } from './route-optimization-service.service'
 import { BuscarRotaResponse } from '@app/common/contracts/api-gateway.contract'
-import { EncontrarRotaDto } from '@app/common/dtos/route-optimization-service/get-rota.dto'
+import { BuscarRotaRequest } from '@app/common/contracts/api-gateway.contract'
 import { UsePipes, ValidationPipe } from '@nestjs/common'
 
 @Controller()
@@ -14,7 +14,7 @@ export class RouteOptimizationServiceController {
 	@UsePipes(new ValidationPipe())
 	@MessagePattern({ cmd: 'otimizar-rota' })
 	async otimizarRota(
-		@Payload() dto: EncontrarRotaDto
+		@Payload() dto: BuscarRotaRequest
 	): Promise<BuscarRotaResponse> {
 		const { pontosId } = dto
 		const { ordemRota, distanciaTotal } =

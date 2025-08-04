@@ -17,20 +17,22 @@ import {
 @Controller()
 export class PontosController {
 	constructor(private pontoService: PontoService) {}
-
-	@UsePipes(new ValidationPipe())
+	@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 	@MessagePattern({ cmd: 'ler-pontos' })
 	async lerPontos(params: LerPontosDto): Promise<LerPontosResponse> {
 		return this.pontoService.lerPontos({ id: params.id })
 	}
 
-	@UsePipes(new ValidationPipe(), new ArrayMinSizePipe(1))
+	@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 	@MessagePattern({ cmd: 'salvar-pontos' })
-	async salvarPontos(body: CreatePontoDto[]): Promise<SalvarPontosResponse> {
-		return this.pontoService.salvarPontos({ pontos: body })
+	async salvarPontos(payload: {
+		pontos: CreatePontoDto[]
+	}): Promise<SalvarPontosResponse> {
+		new ArrayMinSizePipe(1).transform(payload.pontos)
+		return this.pontoService.salvarPontos(payload)
 	}
 
-	@UsePipes(new ValidationPipe())
+	@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
 	@MessagePattern({ cmd: 'atualizar-pontos' })
 	async atualizarPontos(payload: {
 		params: PatchPontosParamsDto
