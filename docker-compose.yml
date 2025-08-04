@@ -1,53 +1,89 @@
 services:
   mongo:
     image: mongo:7
-    container_name: mongo
     ports:
       - '27017:27017'
     volumes:
       - mongo_data:/data/db
-    restart: unless-stopped
-
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.25'
+          memory: '256M'
+      restart_policy:
+        condition: any
+        delay: 5s
+        max_attempts: 10
+        window: 60s
+      replicas: 1
   points-service:
     build:
       context: .
       dockerfile: apps/points-service/Dockerfile
-    container_name: points-service
     ports:
       - '3001:3001'
     env_file:
       - apps/points-service/.env
-    depends_on:
-      - mongo
-    restart: unless-stopped
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.125'
+          memory: '128M'
+      restart_policy:
+        condition: on-failure
+        delay: 3s
+        max_attempts: 5
+        window: 30s
+      replicas: 2
 
   route-optimization-service:
     build:
       context: .
       dockerfile: apps/route-optimization-service/Dockerfile
-    container_name: route-optimization-service
     ports:
       - '3002:3002'
     env_file:
       - apps/route-optimization-service/.env
-    depends_on:
-      - mongo
-      - points-service
-    restart: unless-stopped
-
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.125'
+          memory: '128M'
+      restart_policy:
+        condition: on-failure
+        delay: 3s
+        max_attempts: 5
+        window: 30s
+      replicas: 2
   api-gateway:
     build:
       context: .
       dockerfile: apps/api-gateway/Dockerfile
-    container_name: api-gateway
     env_file:
       - apps/api-gateway/.env
     ports:
       - '3000:3000'
-    depends_on:
-      - points-service
-      - route-optimization-service
-    restart: unless-stopped
-
+    networks:
+      - backend
+    deploy:
+      resources:
+        limits:
+          cpus: '0.125'
+          memory: '128M'
+      restart_policy:
+        condition: on-failure
+        delay: 3s
+        max_attempts: 5
+        window: 30s
+      replicas: 2
 volumes:
   mongo_data:
+networks:
+  backend:
+    driver: overlay
