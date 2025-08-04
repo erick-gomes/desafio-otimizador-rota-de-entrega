@@ -14,6 +14,7 @@ COPY libs ./libs
 
 RUN npm run build -- points-service
 
+COPY . .
 
 FROM node:20-alpine
 

@@ -129,9 +129,12 @@ export class RouteOptimizationServiceService {
 		pontosId
 	}: CalcularMelhorRotaDeEntregaUseCaseRequest): Promise<CalcularMelhorRotaDeEntregaUseCaseResponse> {
 		const conjuntoDePontosObserver =
-			this.clientPontosService.send<Pontos | null>('ler-pontos', {
-				id: pontosId
-			})
+			this.clientPontosService.send<Pontos | null>(
+				{ cmd: 'ler-pontos' },
+				{
+					id: pontosId
+				}
+			)
 		const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
 		if (!conjuntoDePontos) {
 			throw new NotFoundException('Conjunto de pontos não encontrado.')
