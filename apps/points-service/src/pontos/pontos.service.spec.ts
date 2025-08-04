@@ -2,6 +2,14 @@ import { Test, type TestingModule } from '@nestjs/testing'
 import { PontoService } from './pontos.service'
 import { InMemoryPontosRepository } from '../repositories/in-memory/InMemoryPontosRepository'
 import { NestjsIntegrationPontosRepository } from '../repositories/IPontosRepository'
+import {
+	SalvarPontosPayload,
+	SalvarPontosResponse,
+	LerPontosPayload,
+	LerPontosResponse,
+	AtualizarPontosPayload,
+	AtualizarPontosResponse
+} from '@app/common/contracts/points.contract'
 
 describe('PontosService', () => {
 	let systemUnderTest: PontoService
@@ -22,12 +30,13 @@ describe('PontosService', () => {
 	})
 
 	it('deve ser possível salvar os pontos corretamente', async () => {
-		const ponto1 = { x: 0, y: 0 }
-		const ponto2 = { x: 3, y: 4 }
-		const ponto3 = { x: 6, y: 8 }
-		const conjuntoDePontos = await systemUnderTest.salvarPontos({
-			pontos: [ponto1, ponto2, ponto3]
-		})
+		const ponto1: SalvarPontosPayload['pontos'][0] = { x: 0, y: 0 }
+		const ponto2: SalvarPontosPayload['pontos'][0] = { x: 3, y: 4 }
+		const ponto3: SalvarPontosPayload['pontos'][0] = { x: 6, y: 8 }
+		const conjuntoDePontos: SalvarPontosResponse =
+			await systemUnderTest.salvarPontos({
+				pontos: [ponto1, ponto2, ponto3]
+			})
 		expect(conjuntoDePontos).toBeDefined()
 		expect(conjuntoDePontos).toHaveProperty('id')
 		expect(conjuntoDePontos).toHaveProperty('ids')
@@ -35,13 +44,13 @@ describe('PontosService', () => {
 	})
 
 	it('deve ser possível retornar um conjunto de pontos', async () => {
-		const ponto1 = { x: 0, y: 0 }
-		const ponto2 = { x: 3, y: 4 }
-		const ponto3 = { x: 6, y: 8 }
+		const ponto1: SalvarPontosPayload['pontos'][0] = { x: 0, y: 0 }
+		const ponto2: SalvarPontosPayload['pontos'][0] = { x: 3, y: 4 }
+		const ponto3: SalvarPontosPayload['pontos'][0] = { x: 6, y: 8 }
 		const conjunto = await systemUnderTest.salvarPontos({
 			pontos: [ponto1, ponto2, ponto3]
 		})
-		const resultado = await systemUnderTest.lerPontos({
+		const resultado: LerPontosResponse = await systemUnderTest.lerPontos({
 			id: String(conjunto.id)
 		})
 		expect(resultado).toBeDefined()
@@ -56,28 +65,30 @@ describe('PontosService', () => {
 	})
 
 	it('deve ser possível atualizar pontos', async () => {
-		const ponto1 = { x: 0, y: 0 }
-		const ponto2 = { x: 3, y: 4 }
+		const ponto1: SalvarPontosPayload['pontos'][0] = { x: 0, y: 0 }
+		const ponto2: SalvarPontosPayload['pontos'][0] = { x: 3, y: 4 }
 		const conjunto = await systemUnderTest.salvarPontos({
 			pontos: [ponto1, ponto2]
 		})
 		const id = String(conjunto.id)
-		const patch = [
+		const patch: AtualizarPontosPayload['pontos'] = [
 			{ id: String(conjunto.ids[0]), x: 10, y: 20 },
 			{ id: String(conjunto.ids[1]), x: 30, y: 40 }
 		]
-		const atualizado = await systemUnderTest.atualizarPontos({
-			id,
-			pontos: patch
-		})
+		const atualizado: AtualizarPontosResponse =
+			await systemUnderTest.atualizarPontos({
+				id,
+				pontos: patch
+			})
 		expect(atualizado).toBeDefined()
 		expect(atualizado.pontos[0].x).toBe(10)
 		expect(atualizado.pontos[1].y).toBe(40)
 	})
 
 	it('deve lançar erro ao buscar pontos inexistentes', async () => {
-		await expect(
-			systemUnderTest.lerPontos({ id: 'id-invalido' })
-		).rejects.toThrow('Pontos de entrega não encontrado.')
+		const payload: LerPontosPayload = { id: 'id-invalido' }
+		await expect(systemUnderTest.lerPontos(payload)).rejects.toThrow(
+			'Pontos de entrega não encontrado.'
+		)
 	})
 })
