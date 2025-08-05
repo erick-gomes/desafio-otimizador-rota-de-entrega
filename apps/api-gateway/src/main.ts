@@ -22,15 +22,12 @@ async function bootstrap() {
 		)
 
 		const config = new DocumentBuilder()
-			.setTitle('API Gateway - Otimização de Rotas')
-			.setDescription('Gateway para os microserviços de pontos e rotas.')
+			.setTitle('API Gateway')
+			.setDescription('API Gateway para microservices de pontos e rotas')
 			.setVersion('1.0')
-			.addBearerAuth()
 			.build()
-
 		const document = SwaggerModule.createDocument(app, config)
 		SwaggerModule.setup('docs', app, document)
-
 		await app.listen(process.env.PORT || 3000)
 	} catch (err) {
 		console.error('Erro ao iniciar o app:', err)
