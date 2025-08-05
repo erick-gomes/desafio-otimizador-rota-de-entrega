@@ -28,8 +28,6 @@ async function bootstrap() {
 			.build()
 		const document = SwaggerModule.createDocument(app, config)
 		SwaggerModule.setup('docs', app, document)
-		await app.listen(process.env.port ?? 3000)
-
 		await app.listen(process.env.PORT || 3000)
 	} catch (err) {
 		console.error('Erro ao iniciar o app:', err)
