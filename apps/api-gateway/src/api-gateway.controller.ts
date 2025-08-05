@@ -3,6 +3,7 @@ import {
 	Controller,
 	Get,
 	Inject,
+	Logger,
 	Param,
 	ParseArrayPipe,
 	Post,
@@ -29,6 +30,7 @@ import { CreatePontoDto } from './dtos/create-ponto.dto'
 
 @Controller()
 export class ApiGatewayController {
+	private readonly logger = new Logger(ApiGatewayController.name)
 	constructor(
 		@Inject(POINTS_SERVICE)
 		private readonly pointsServiceClient: ClientProxy,
@@ -41,15 +43,19 @@ export class ApiGatewayController {
 	@UsePipes(new ValidationPipe())
 	@Get('pontos/:id')
 	async getPontoPorId(@Param() params: LerPontosDto) {
-		const { id } = params
-
-		const conjuntoDePontosObserver = this.pointsServiceClient.send<
-			BuscarPontosResponse,
-			BuscarPontosRequest
-		>({ cmd: 'ler-pontos' }, { id })
-
-		const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
-		return conjuntoDePontos
+		this.logger.log('GET /pontos/:id chamado')
+		try {
+			const { id } = params
+			const conjuntoDePontosObserver = this.pointsServiceClient.send<
+				BuscarPontosResponse,
+				BuscarPontosRequest
+			>({ cmd: 'ler-pontos' }, { id })
+			const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
+			return conjuntoDePontos
+		} catch (error) {
+			this.logger.error('Erro ao buscar ponto por id', error)
+			throw error
+		}
 	}
 
 	// POST /pontos
@@ -63,26 +69,36 @@ export class ApiGatewayController {
 	)
 	@Post('pontos')
 	async salvarPontos(@Body() body: CreatePontoDto[]) {
-		const conjuntoDePontosObserver = this.pointsServiceClient.send<
-			CriarPontosResponse,
-			CriarPontosRequest
-		>({ cmd: 'salvar-pontos' }, { pontos: body })
-
-		const response = await firstValueFrom(conjuntoDePontosObserver)
-		return response
+		this.logger.log('POST /pontos chamado')
+		try {
+			const conjuntoDePontosObserver = this.pointsServiceClient.send<
+				CriarPontosResponse,
+				CriarPontosRequest
+			>({ cmd: 'salvar-pontos' }, { pontos: body })
+			const response = await firstValueFrom(conjuntoDePontosObserver)
+			return response
+		} catch (error) {
+			this.logger.error('Erro ao salvar pontos', error)
+			throw error
+		}
 	}
 
 	// GET /rota/:id
 	@UsePipes(new ValidationPipe())
 	@Get('rota/:id')
 	async calcularRota(@Param() params: LerPontosDto) {
-		const { id } = params
-
-		const rotaOtimizadaObserver = this.routeOptimizationServiceClient.send<
-			BuscarRotaResponse,
-			BuscarRotaRequest
-		>({ cmd: 'otimizar-rota' }, { pontosId: id })
-		const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
-		return rotaOtimizada
+		this.logger.log('GET /rota/:id chamado')
+		try {
+			const { id } = params
+			const rotaOtimizadaObserver = this.routeOptimizationServiceClient.send<
+				BuscarRotaResponse,
+				BuscarRotaRequest
+			>({ cmd: 'otimizar-rota' }, { pontosId: id })
+			const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
+			return rotaOtimizada
+		} catch (error) {
+			this.logger.error('Erro ao calcular rota', error)
+			throw error
+		}
 	}
 }
