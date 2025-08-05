@@ -1,14 +1,18 @@
 import { Controller } from '@nestjs/common'
-import { MessagePattern } from '@nestjs/microservices'
+import { MessagePattern, Payload } from '@nestjs/microservices'
 import { InjectConnection } from '@nestjs/mongoose'
 import { Connection } from 'mongoose'
+import {
+	HealthCheckRequest,
+	HealthCheckResponse
+} from '@app/common/contracts/health.contract'
 
 @Controller()
 export class HealthController {
 	constructor(@InjectConnection() private connection: Connection) {}
 
 	@MessagePattern({ cmd: 'health_check' })
-	async checkHealth() {
+	async checkHealth(_: HealthCheckRequest): Promise<HealthCheckResponse> {
 		const mongoStatus =
 			this.connection.readyState === 1 ? 'connected' : 'disconnected'
 

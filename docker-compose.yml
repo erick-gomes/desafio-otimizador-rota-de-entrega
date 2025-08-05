@@ -1,27 +1,4 @@
 services:
-  app:
-    build: .
-    container_name: nestjs-app
-    ports:
-      - '3000:3000'
-    environment:
-      - DATABASE_URL=${DATABASE_URL}
-    depends_on:
-      - mongo
-    restart: unless-stopped
-  points-service:
-    build:
-      context: .
-      dockerfile: apps/points-service/Dockerfile
-    container_name: points-service
-    ports:
-      - '3002:3002'
-    environment:
-      - DATABASE_URL=mongodb://mongo:27017/points-service
-      - TCP_PORT=3002
-    depends_on:
-      - mongo
-    restart: unless-stopped
   mongo:
     image: mongo:7
     container_name: mongo
@@ -30,5 +7,55 @@ services:
     volumes:
       - mongo_data:/data/db
     restart: unless-stopped
+    mem_limit: 300m
+    cpus: 0.3
+
+  points-service:
+    build:
+      context: .
+      dockerfile: apps/points-service/Dockerfile
+    container_name: points-service
+    ports:
+      - '3001:3001'
+    env_file:
+      - apps/points-service/.env
+    depends_on:
+      - mongo
+    restart: unless-stopped
+    mem_limit: 200m
+    cpus: 0.2
+
+  route-optimization-service:
+    build:
+      context: .
+      dockerfile: apps/route-optimization-service/Dockerfile
+    container_name: route-optimization-service
+    ports:
+      - '3002:3002'
+    env_file:
+      - apps/route-optimization-service/.env
+    depends_on:
+      - mongo
+      - points-service
+    restart: unless-stopped
+    mem_limit: 200m
+    cpus: 0.2
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: apps/api-gateway/Dockerfile
+    container_name: api-gateway
+    env_file:
+      - apps/api-gateway/.env
+    ports:
+      - '80:3000'
+    depends_on:
+      - points-service
+      - route-optimization-service
+    restart: unless-stopped
+    mem_limit: 200m
+    cpus: 0.2
+
 volumes:
   mongo_data:

@@ -10,7 +10,7 @@ async function bootstrap() {
 		transport: Transport.TCP,
 		options: {
 			host: '0.0.0.0',
-			port: Number(process.env.TCP_PORT) || 3002
+			port: Number(process.env.POINTS_SERVICE_PORT) || 3001
 		}
 	})
 
@@ -18,7 +18,7 @@ async function bootstrap() {
 
 	await app.listen()
 	console.log(
-		`Points Service TCP rodando na porta ${process.env.TCP_PORT || 3002}`
+		`Points Service TCP rodando na porta ${process.env.POINTS_SERVICE_PORT || 3001}`
 	)
 }
 bootstrap()
