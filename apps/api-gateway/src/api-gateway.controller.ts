@@ -7,7 +7,10 @@ import {
 	ParseArrayPipe,
 	Post,
 	UsePipes,
-	ValidationPipe
+	ValidationPipe,
+	BadRequestException,
+	NotFoundException,
+	ConflictException
 } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices'
 import {
@@ -33,22 +36,36 @@ export class ApiGatewayController {
 	@UsePipes(new ValidationPipe())
 	@Get('pontos/:id')
 	async getPontoPorId(@Param() params: LerPontosDto) {
-		const { id } = params
+		try {
+			const { id } = params
 
-		const conjuntoDePontosObserver = this.pointsServiceClient.send<
-			{ id: string; pontos: Array<{ id: string; x: number; y: number }> },
-			LerPontosDto
-		>({ cmd: 'get_points' }, { id })
+			const conjuntoDePontosObserver = this.pointsServiceClient.send<
+				{ id: string; pontos: Array<{ id: string; x: number; y: number }> },
+				LerPontosDto
+			>({ cmd: 'get_points' }, { id })
 
-		const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
+			const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
 
-		return {
-			id: conjuntoDePontos.id,
-			pontos: conjuntoDePontos.pontos.map((ponto) => ({
-				id: ponto.id.toString(),
-				x: ponto.x,
-				y: ponto.y
-			}))
+			if (!conjuntoDePontos) {
+				throw new NotFoundException(
+					`Conjunto de pontos com ID ${id} não encontrado.`
+				)
+			}
+
+			return {
+				id: conjuntoDePontos.id,
+				pontos: conjuntoDePontos.pontos.map((ponto) => ({
+					id: ponto.id.toString(),
+					x: ponto.x,
+					y: ponto.y
+				}))
+			}
+		} catch (error: any) {
+			console.error(error)
+			if (error instanceof NotFoundException) throw error
+			throw new BadRequestException(
+				'Erro ao buscar pontos. Verifique o ID informado.'
+			)
 		}
 	}
 
@@ -63,17 +80,24 @@ export class ApiGatewayController {
 	)
 	@Post('pontos')
 	async salvarPontos(@Body() body: CreatePontoDto[]) {
-		const conjuntoDePontosObserver = this.pointsServiceClient.send<
-			{ id: string; ids: string[] },
-			{ pontos: CreatePontoDto[] }
-		>({ cmd: 'create_points' }, { pontos: body })
+		try {
+			const conjuntoDePontosObserver = this.pointsServiceClient.send<
+				{ id: string; ids: string[] },
+				{ pontos: CreatePontoDto[] }
+			>({ cmd: 'create_points' }, { pontos: body })
 
-		const { id, ids } = await firstValueFrom(conjuntoDePontosObserver)
+			const { id, ids } = await firstValueFrom(conjuntoDePontosObserver)
 
-		return {
-			message: 'Pontos cadastrados com sucesso.',
-			id,
-			ids
+			return {
+				message: 'Pontos cadastrados com sucesso.',
+				id,
+				ids
+			}
+		} catch (error: any) {
+			console.error(error)
+			throw new ConflictException(
+				'Erro ao cadastrar os pontos. Verifique os dados enviados.'
+			)
 		}
 	}
 
@@ -81,19 +105,33 @@ export class ApiGatewayController {
 	@UsePipes(new ValidationPipe())
 	@Get('rota/:id')
 	async calcularRota(@Param() params: LerPontosDto) {
-		const { id } = params
+		try {
+			const { id } = params
 
-		const rotaOtimizadaObserver = this.routeOptimizationServiceClient.send<
-			{ rota: Array<{ x: number; y: number }>; distancia: number },
-			{ id: string }
-		>({ cmd: 'optimize_route' }, { id })
+			const rotaOtimizadaObserver = this.routeOptimizationServiceClient.send<
+				{ rota: Array<{ x: number; y: number }>; distancia: number },
+				{ id: string }
+			>({ cmd: 'optimize_route' }, { id })
 
-		const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
+			const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
 
-		return {
-			message: 'Rota otimizada calculada com sucesso.',
-			rota: rotaOtimizada.rota,
-			distanciaTotal: rotaOtimizada.distancia
+			if (!rotaOtimizada?.rota?.length) {
+				throw new NotFoundException(
+					`Nenhuma rota encontrada para o conjunto com ID ${id}.`
+				)
+			}
+
+			return {
+				message: 'Rota otimizada calculada com sucesso.',
+				rota: rotaOtimizada.rota,
+				distanciaTotal: rotaOtimizada.distancia
+			}
+		} catch (error: any) {
+			console.error(error)
+			if (error instanceof NotFoundException) throw error
+			throw new BadRequestException(
+				'Erro ao calcular rota. Verifique se os pontos existem.'
+			)
 		}
 	}
 }
