@@ -1,16 +1,20 @@
 import { Injectable } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 
+export interface JwtPayload {
+	sub: string
+	// Adicione outros campos se necessário
+}
+
 @Injectable()
 export class JwtAuthService {
 	constructor(private readonly jwtService: JwtService) {}
 
-	generateToken(payload: any): string {
-		// eslint-disable-next-line @typescript-eslint/no-unsafe-argument
+	generateToken(payload: JwtPayload): string {
 		return this.jwtService.sign(payload)
 	}
 
-	verifyToken(token: string): any {
+	verifyToken(token: string): JwtPayload {
 		return this.jwtService.verify(token)
 	}
 }

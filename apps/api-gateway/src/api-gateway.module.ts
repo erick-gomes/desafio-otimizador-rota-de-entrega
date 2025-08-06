@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common'
+import { TokenModule } from './token/token.module'
 import { ApiGatewayController } from './api-gateway.controller'
 import { HealthController } from './health.controller'
 import { ClientProxyFactory, Transport } from '@nestjs/microservices'
@@ -23,7 +24,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config'
 					limit: 100
 				}
 			]
-		})
+		}),
+		TokenModule
 	],
 	controllers: [ApiGatewayController, HealthController],
 	providers: [
