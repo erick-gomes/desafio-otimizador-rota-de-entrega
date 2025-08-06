@@ -11,7 +11,7 @@ import { Request } from 'express'
 export class JwtAuthGuard implements CanActivate {
 	constructor(private readonly jwtService: JwtService) {}
 
-	canActivate(context: ExecutionContext): boolean {
+	async canActivate(context: ExecutionContext): Promise<boolean> {
 		const request = context.switchToHttp().getRequest<Request>()
 		const authHeader = request.headers['authorization']
 		if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -19,10 +19,9 @@ export class JwtAuthGuard implements CanActivate {
 		}
 		const token = authHeader.split(' ')[1]
 		try {
-			this.jwtService.verify(token)
+			await Promise.resolve(this.jwtService.verify(token))
 			return true
-			// eslint-disable-next-line @typescript-eslint/no-unused-vars
-		} catch (_e) {
+		} catch {
 			throw new UnauthorizedException('Token JWT inválido.')
 		}
 	}

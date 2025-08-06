@@ -7,8 +7,11 @@ import {
 	ParseArrayPipe,
 	Post,
 	UsePipes,
-	ValidationPipe
+	ValidationPipe,
+	UseGuards
 } from '@nestjs/common'
+import { JwtAuthGuard } from './token/jwt-auth.guard'
+import { TokenService } from './token/token.service'
 import { ClientProxy } from '@nestjs/microservices'
 import {
 	POINTS_SERVICE,
@@ -43,8 +46,40 @@ export class ApiGatewayController {
 		private readonly pointsServiceClient: ClientProxy,
 
 		@Inject(ROUTE_OPTIMIZATION_SERVICE)
-		private readonly routeOptimizationServiceClient: ClientProxy
+		private readonly routeOptimizationServiceClient: ClientProxy,
+
+		private readonly tokenService: TokenService
 	) {}
+
+	@ApiOperation({ summary: 'Autenticar usuário e obter JWT' })
+	@ApiBody({
+		description: 'Credenciais do usuário',
+		schema: {
+			type: 'object',
+			properties: {
+				username: { type: 'string', example: 'usuario' },
+				password: { type: 'string', example: 'senha123' }
+			},
+			required: ['username', 'password']
+		}
+	})
+	@ApiResponse({
+		status: 201,
+		description: 'JWT gerado com sucesso.',
+		schema: {
+			example: {
+				access_token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+			}
+		}
+	})
+	@ApiResponse({
+		status: 401,
+		description: 'Credenciais inválidas.'
+	})
+	@Post('auth/login')
+	async login(@Body() body: { username: string; password: string }) {
+		return this.tokenService.login(body)
+	}
 
 	@ApiOperation({ summary: 'Buscar conjunto de pontos por ID' })
 	@ApiParam({
@@ -143,6 +178,7 @@ export class ApiGatewayController {
 			}
 		}
 	})
+	@UseGuards(JwtAuthGuard)
 	@UsePipes(
 		new ArrayMinSizePipe(1),
 		new ParseArrayPipe({
@@ -202,6 +238,7 @@ export class ApiGatewayController {
 			}
 		}
 	})
+	@UseGuards(JwtAuthGuard)
 	@UsePipes(new ValidationPipe())
 	@Get('rota/:pontosId')
 	async calcularRota(@Param() params: EncontrarRotaDto) {

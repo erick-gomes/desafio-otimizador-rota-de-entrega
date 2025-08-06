@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
-import { TokenController } from './token.controller'
 import { JwtModule } from '@nestjs/jwt'
 import { JwtAuthService } from './jwt-auth.service'
 import { JwtAuthGuard } from './jwt-auth.guard'
+import { TokenService } from './token.service'
 
 @Module({
 	imports: [
@@ -11,8 +11,7 @@ import { JwtAuthGuard } from './jwt-auth.guard'
 			signOptions: { expiresIn: '1h' }
 		})
 	],
-	controllers: [TokenController],
-	providers: [JwtAuthService, JwtAuthGuard],
-	exports: [JwtAuthService, JwtAuthGuard, JwtModule]
+	providers: [JwtAuthService, JwtAuthGuard, TokenService],
+	exports: [JwtAuthService, JwtAuthGuard, JwtModule, TokenService]
 })
 export class TokenModule {}
