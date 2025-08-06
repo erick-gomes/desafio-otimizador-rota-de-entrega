@@ -7,9 +7,9 @@ async function bootstrap() {
 		RouteOptimizationServiceModule,
 		{
 			transport: Transport.TCP,
-			options: { host: 'localhost', port: 4002 }
+			options: { host: '0.0.0.0', port: 3002 }
 		}
 	)
 	await app.listen()
 }
-bootstrap()
+void bootstrap()

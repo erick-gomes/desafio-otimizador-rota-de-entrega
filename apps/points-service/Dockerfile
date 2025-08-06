@@ -1,29 +1,28 @@
-
-FROM node:18-alpine AS builder
+FROM node:20 AS builder
 
 WORKDIR /app
 
-
-COPY package*.json ./
+COPY package.json ./
+COPY package-lock.json ./
 COPY nest-cli.json ./
 COPY tsconfig*.json ./
 
+RUN npm install
 
-COPY apps ./apps
+COPY apps/points-service ./apps/points-service
 COPY libs ./libs
 
-RUN npm install --legacy-peer-deps
-RUN npm run build points-service
+RUN npm run build -- points-service
 
+COPY . .
 
-FROM node:18-alpine
+FROM node:20-alpine
 
 WORKDIR /app
 
-COPY --from=builder /app/dist/apps/points-service ./dist
+COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./
 
 EXPOSE 3001
 
-CMD ["node", "dist/main.js"]
+CMD ["node", "dist/apps/points-service/main.js"]

@@ -1,137 +1,165 @@
 import {
-	Body,
-	Controller,
-	Get,
-	Inject,
-	Param,
-	ParseArrayPipe,
-	Post,
-	UsePipes,
-	ValidationPipe,
-	BadRequestException,
-	NotFoundException,
-	ConflictException
+  Body,
+  Controller,
+  Get,
+  Inject,
+  Logger,
+  Param,
+  ParseArrayPipe,
+  Post,
+  UsePipes,
+  ValidationPipe,
+  BadRequestException,
+  NotFoundException,
+  ConflictException
 } from '@nestjs/common'
 import { ClientProxy } from '@nestjs/microservices'
 import {
-	POINTS_SERVICE,
-	ROUTE_OPTIMIZATION_SERVICE
+  POINTS_SERVICE,
+  ROUTE_OPTIMIZATION_SERVICE
 } from './microservices.constants'
-import { LerPontosDto } from './dtos/get-pontos.dto'
+import {
+  BuscarPontosRequest,
+  BuscarPontosResponse,
+  CriarPontosRequest,
+  CriarPontosResponse,
+  BuscarRotaRequest,
+  BuscarRotaResponse
+} from '@app/common/contracts/api-gateway.contract'
 import { firstValueFrom } from 'rxjs'
 import { ArrayMinSizePipe } from './pipes/array-min-size.pipe'
-import { CreatePontoDto } from './dtos/create-ponto.dto'
+import {
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+  ApiParam,
+  ApiBody
+} from '@nestjs/swagger'
+import { CreatePontoDto } from '@app/common/dtos/points-service/create-ponto.dto'
+import { LerPontosDto } from '@app/common/dtos/points-service/get-pontos.dto'
+import { EncontrarRotaDto } from '@app/common/dtos/route-optimization-service/get-rota.dto'
 
+@ApiTags('API Gateway')
 @Controller()
 export class ApiGatewayController {
-	constructor(
-		@Inject(POINTS_SERVICE)
-		private readonly pointsServiceClient: ClientProxy,
+  private readonly logger = new Logger(ApiGatewayController.name)
 
-		@Inject(ROUTE_OPTIMIZATION_SERVICE)
-		private readonly routeOptimizationServiceClient: ClientProxy
-	) {}
+  constructor(
+    @Inject(POINTS_SERVICE)
+    private readonly pointsServiceClient: ClientProxy,
 
-	// GET /pontos/:id
-	@UsePipes(new ValidationPipe())
-	@Get('pontos/:id')
-	async getPontoPorId(@Param() params: LerPontosDto) {
-		try {
-			const { id } = params
+    @Inject(ROUTE_OPTIMIZATION_SERVICE)
+    private readonly routeOptimizationServiceClient: ClientProxy
+  ) {}
 
-			const conjuntoDePontosObserver = this.pointsServiceClient.send<
-				{ id: string; pontos: Array<{ id: string; x: number; y: number }> },
-				LerPontosDto
-			>({ cmd: 'get_points' }, { id })
+  @ApiOperation({ summary: 'Buscar conjunto de pontos por ID' })
+  @ApiParam({
+    name: 'id',
+    description: 'ID do conjunto de pontos',
+    type: String,
+    example: '64c5e7b2f1a2b3c4d5e6f7a8'
+  })
+  @ApiResponse({ status: 200, description: 'Conjunto de pontos retornado com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Conjunto de pontos não encontrado.' })
+  @UsePipes(new ValidationPipe())
+  @Get('pontos/:id')
+  async getPontoPorId(@Param() params: LerPontosDto) {
+    this.logger.log('GET /pontos/:id chamado')
+    try {
+      const { id } = params
+      const conjuntoDePontosObserver = this.pointsServiceClient.send<
+        BuscarPontosResponse,
+        BuscarPontosRequest
+      >({ cmd: 'ler-pontos' }, { id })
 
-			const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
+      const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
 
-			if (!conjuntoDePontos) {
-				throw new NotFoundException(
-					`Conjunto de pontos com ID ${id} não encontrado.`
-				)
-			}
+      if (!conjuntoDePontos || !conjuntoDePontos.pontos?.length) {
+        throw new NotFoundException(`Conjunto de pontos com ID ${id} não encontrado.`)
+      }
 
-			return {
-				id: conjuntoDePontos.id,
-				pontos: conjuntoDePontos.pontos.map((ponto) => ({
-					id: ponto.id.toString(),
-					x: ponto.x,
-					y: ponto.y
-				}))
-			}
-		} catch (error: any) {
-			console.error(error)
-			if (error instanceof NotFoundException) throw error
-			throw new BadRequestException(
-				'Erro ao buscar pontos. Verifique o ID informado.'
-			)
-		}
-	}
+      return conjuntoDePontos
+    } catch (error) {
+      this.logger.error(`Erro ao buscar ponto com ID ${params.id}`, error)
+      if (error instanceof NotFoundException) throw error
+      throw new BadRequestException('Erro ao buscar pontos. Verifique o ID informado.')
+    }
+  }
 
-	// POST /pontos
-	@UsePipes(
-		new ArrayMinSizePipe(1),
-		new ParseArrayPipe({
-			whitelist: true,
-			forbidNonWhitelisted: true,
-			items: CreatePontoDto
-		})
-	)
-	@Post('pontos')
-	async salvarPontos(@Body() body: CreatePontoDto[]) {
-		try {
-			const conjuntoDePontosObserver = this.pointsServiceClient.send<
-				{ id: string; ids: string[] },
-				{ pontos: CreatePontoDto[] }
-			>({ cmd: 'create_points' }, { pontos: body })
+  @ApiOperation({ summary: 'Salvar um conjunto de pontos' })
+  @ApiBody({
+    description: 'Array de pontos a serem salvos',
+    examples: {
+      ExemploArray: {
+        summary: 'Exemplo de array de pontos',
+        value: [
+          { x: 0, y: 0 },
+          { x: 10, y: 5 },
+          { x: 5, y: 12 },
+          { x: 8, y: 3 },
+          { x: 2, y: 8 }
+        ]
+      }
+    }
+  })
+  @ApiResponse({ status: 201, description: 'Conjunto de pontos salvo com sucesso.' })
+  @ApiResponse({ status: 400, description: 'Dados inválidos.' })
+  @UsePipes(
+    new ArrayMinSizePipe(1),
+    new ParseArrayPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      items: CreatePontoDto
+    })
+  )
+  @Post('pontos')
+  async salvarPontos(@Body() body: CreatePontoDto[]) {
+    this.logger.log('POST /pontos chamado')
+    try {
+      const conjuntoDePontosObserver = this.pointsServiceClient.send<
+        CriarPontosResponse,
+        CriarPontosRequest
+      >({ cmd: 'salvar-pontos' }, { pontos: body })
 
-			const { id, ids } = await firstValueFrom(conjuntoDePontosObserver)
+      const response = await firstValueFrom(conjuntoDePontosObserver)
+      return response
+    } catch (error) {
+      this.logger.error('Erro ao salvar pontos', error)
+      throw new ConflictException('Erro ao cadastrar os pontos. Verifique os dados enviados.')
+    }
+  }
 
-			return {
-				message: 'Pontos cadastrados com sucesso.',
-				id,
-				ids
-			}
-		} catch (error: any) {
-			console.error(error)
-			throw new ConflictException(
-				'Erro ao cadastrar os pontos. Verifique os dados enviados.'
-			)
-		}
-	}
+  @ApiOperation({ summary: 'Calcular rota otimizada para entrega' })
+  @ApiParam({
+    name: 'pontosId',
+    description: 'ID do conjunto de pontos para otimização da rota',
+    type: String,
+    example: '64c5e7b2f1a2b3c4d5e6f7a8'
+  })
+  @ApiResponse({ status: 200, description: 'Rota otimizada retornada com sucesso.' })
+  @ApiResponse({ status: 404, description: 'Conjunto de pontos não encontrado.' })
+  @UsePipes(new ValidationPipe())
+  @Get('rota/:pontosId')
+  async calcularRota(@Param() params: EncontrarRotaDto) {
+    this.logger.log('GET /rota/:pontosId chamado')
+    try {
+      const { pontosId } = params
+      const rotaOtimizadaObserver = this.routeOptimizationServiceClient.send<
+        BuscarRotaResponse,
+        BuscarRotaRequest
+      >({ cmd: 'otimizar-rota' }, { pontosId })
 
-	// GET /rota/:id
-	@UsePipes(new ValidationPipe())
-	@Get('rota/:id')
-	async calcularRota(@Param() params: LerPontosDto) {
-		try {
-			const { id } = params
+      const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
 
-			const rotaOtimizadaObserver = this.routeOptimizationServiceClient.send<
-				{ rota: Array<{ x: number; y: number }>; distancia: number },
-				{ id: string }
-			>({ cmd: 'optimize_route' }, { id })
+      if (!rotaOtimizada?.ordemRota?.length) {
+        throw new NotFoundException(`Nenhuma rota encontrada para o conjunto com ID ${pontosId}.`)
+      }
 
-			const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
-
-			if (!rotaOtimizada?.rota?.length) {
-				throw new NotFoundException(
-					`Nenhuma rota encontrada para o conjunto com ID ${id}.`
-				)
-			}
-
-			return {
-				message: 'Rota otimizada calculada com sucesso.',
-				rota: rotaOtimizada.rota,
-				distanciaTotal: rotaOtimizada.distancia
-			}
-		} catch (error: any) {
-			console.error(error)
-			if (error instanceof NotFoundException) throw error
-			throw new BadRequestException(
-				'Erro ao calcular rota. Verifique se os pontos existem.'
-			)
-		}
-	}
+      return rotaOtimizada
+    } catch (error) {
+      this.logger.error('Erro ao calcular rota', error)
+      if (error instanceof NotFoundException) throw error
+      throw new BadRequestException('Erro ao calcular rota. Verifique se os pontos existem.')
+    }
+  }
 }

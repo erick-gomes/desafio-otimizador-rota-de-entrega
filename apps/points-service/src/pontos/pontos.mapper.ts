@@ -1,6 +1,6 @@
 import { UniqueEntityID } from '@app/common/core/UniqueEntityId'
-import { Ponto } from './ponto.entity'
-import { Pontos } from './pontos.entity'
+import { Ponto } from '@app/common/entities/ponto.entity'
+import { Pontos } from '@app/common/entities/pontos.entity'
 import { PontosDocument } from './pontos.schema'
 import { Types } from 'mongoose'
 

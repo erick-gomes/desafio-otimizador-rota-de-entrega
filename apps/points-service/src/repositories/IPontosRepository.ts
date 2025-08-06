@@ -1,4 +1,4 @@
-import { Pontos } from '@single-repo/src/apps/pontos/pontos.entity'
+import { Pontos } from '@app/common/entities/pontos.entity'
 
 export const NestjsIntegrationPontosRepository = Symbol('PONTOS_REPOSITORY')
 export interface IPontosRepository {
