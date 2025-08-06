@@ -57,8 +57,8 @@ export class ApiGatewayController {
 		schema: {
 			type: 'object',
 			properties: {
-				username: { type: 'string', example: 'usuario' },
-				password: { type: 'string', example: 'senha123' }
+				username: { type: 'string', example: 'admin' },
+				password: { type: 'string', example: 'admin' }
 			},
 			required: ['username', 'password']
 		}
