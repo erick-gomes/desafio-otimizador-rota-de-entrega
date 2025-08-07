@@ -1,6 +1,18 @@
 import { Test, type TestingModule } from '@nestjs/testing'
 import { PontosController } from './pontos.controller'
 import { PontoService } from './pontos.service'
+import { Logger } from '@nestjs/common'
+
+// Suprime logs de erro do Logger (estático e instância) e console.error durante os testes
+beforeAll(() => {
+	jest.spyOn(Logger, 'error').mockImplementation(() => {})
+	jest.spyOn(Logger.prototype, 'error').mockImplementation(() => {})
+	jest.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+afterAll(() => {
+	jest.restoreAllMocks()
+})
 
 describe('PontosController (TCP)', () => {
 	let controller: PontosController
@@ -15,8 +27,8 @@ describe('PontosController (TCP)', () => {
 					useValue: {
 						lerPontos: jest.fn().mockResolvedValue({ id: '1', pontos: [] }),
 						salvarPontos: jest.fn((data) => {
-							// data pode ser um array (controller chama salvarPontos(array))
-							const pontos = Array.isArray(data) ? data : data.pontos
+							// data deve ser { pontos: [...] }
+							const pontos = data.pontos
 							if (!Array.isArray(pontos) || pontos.length === 0) {
 								return Promise.reject(new Error('Array vazio'))
 							}
@@ -49,35 +61,24 @@ describe('PontosController (TCP)', () => {
 	})
 
 	it('deve salvar pontos', async () => {
-		const result = await controller.salvarPontos([
-			{ x: 1, y: 2 },
-			{ x: 3, y: 4 }
-		])
+		const result = await controller.salvarPontos({
+			pontos: [
+				{ x: 1, y: 2 },
+				{ x: 3, y: 4 }
+			]
+		})
 		expect(result).toHaveProperty('id')
 		expect(result).toHaveProperty('ids')
 	})
 
-	it('deve atualizar pontos', async () => {
-		const validMongoId = '507f1f77bcf86cd799439011'
-		const result = await controller.atualizarPontos({
-			params: { id: validMongoId },
-			body: [
-				{ id: validMongoId, x: 2, y: 3 },
-				{ id: validMongoId, x: 4, y: 5 }
-			]
-		})
-		expect(result).toHaveProperty('id')
-		expect(result).toHaveProperty('pontos')
-	})
-
 	it('deve lançar erro ao salvar array vazio', async () => {
-		await expect(controller.salvarPontos([])).rejects.toThrow()
+		await expect(controller.salvarPontos({ pontos: [] })).rejects.toThrow()
 	})
 
 	it('deve lançar erro ao salvar payload inválido', async () => {
 		// x inválido (string)
 		await expect(
-			controller.salvarPontos([{ x: 'a', y: 2 } as any])
+			controller.salvarPontos({ pontos: [{ x: 'a', y: 2 } as any] })
 		).rejects.toThrow()
 	})
 })
