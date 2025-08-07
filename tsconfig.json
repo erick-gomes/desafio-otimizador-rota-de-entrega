@@ -16,6 +16,26 @@
     "forceConsistentCasingInFileNames": true,
     "noImplicitAny": false,
     "strictBindCallApply": false,
-    "noFallthroughCasesInSwitch": false
+    "noFallthroughCasesInSwitch": false,
+    "paths": {
+      "@api-gateway/*": [
+        "apps/api-gateway/*"
+      ],
+      "@app/common": [
+        "libs/common/src"
+      ],
+      "@app/common/*": [
+        "libs/common/src/*"
+      ],
+      "@points-service/*": [
+        "apps/points-service/*"
+      ],
+      "@route-optimization-service/*": [
+        "apps/route-optimization-service/*"
+      ],
+      "@single-repo/*": [
+        "apps/desafio-otimizador-rota-de-entrega/*"
+      ]
+    }
   }
 }
