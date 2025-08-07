@@ -6,9 +6,7 @@ import {
 	SalvarPontosPayload,
 	SalvarPontosResponse,
 	LerPontosPayload,
-	LerPontosResponse,
-	AtualizarPontosPayload,
-	AtualizarPontosResponse
+	LerPontosResponse
 } from '@app/common/contracts/points.contract'
 
 describe('PontosService', () => {
@@ -62,27 +60,6 @@ describe('PontosService', () => {
 			expect(p).toHaveProperty('x')
 			expect(p).toHaveProperty('y')
 		})
-	})
-
-	it('deve ser possível atualizar pontos', async () => {
-		const ponto1: SalvarPontosPayload['pontos'][0] = { x: 0, y: 0 }
-		const ponto2: SalvarPontosPayload['pontos'][0] = { x: 3, y: 4 }
-		const conjunto = await systemUnderTest.salvarPontos({
-			pontos: [ponto1, ponto2]
-		})
-		const id = String(conjunto.id)
-		const patch: AtualizarPontosPayload['pontos'] = [
-			{ id: String(conjunto.ids[0]), x: 10, y: 20 },
-			{ id: String(conjunto.ids[1]), x: 30, y: 40 }
-		]
-		const atualizado: AtualizarPontosResponse =
-			await systemUnderTest.atualizarPontos({
-				id,
-				pontos: patch
-			})
-		expect(atualizado).toBeDefined()
-		expect(atualizado.pontos[0].x).toBe(10)
-		expect(atualizado.pontos[1].y).toBe(40)
 	})
 
 	it('deve lançar erro ao buscar pontos inexistentes', async () => {

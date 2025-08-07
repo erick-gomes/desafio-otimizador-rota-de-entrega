@@ -46,22 +46,5 @@ export class PontosController {
 		}
 	}
 
-	@UsePipes(new ValidationPipe({ transform: true, whitelist: true }))
-	@MessagePattern({ cmd: 'atualizar-pontos' })
-	async atualizarPontos(payload: {
-		params: PatchPontosParamsDto
-		body: PatchPontoDto[]
-	}): Promise<AtualizarPontosResponse> {
-		this.logger.log('Handler atualizar-pontos chamado')
-		try {
-			new ArrayMinSizePipe(1).transform(payload.body)
-			return this.pontoService.atualizarPontos({
-				id: payload.params.id,
-				pontos: payload.body
-			})
-		} catch (error) {
-			this.logger.error('Erro no handler atualizar-pontos', error)
-			throw error
-		}
-	}
+	// atualizarPontos removido por não ser utilizado
 }

@@ -51,28 +51,5 @@ export class PontoService {
 		}
 	}
 
-	async atualizarPontos(
-		payload: AtualizarPontosPayload
-	): Promise<AtualizarPontosResponse> {
-		const pontosEntity = Pontos.create({
-			pontos: payload.pontos.map((ponto) => Ponto.create(ponto))
-		})
-		const conjuntoDePontos = await this.pontosRepository.update(
-			payload.id,
-			pontosEntity
-		)
-
-		if (!conjuntoDePontos) {
-			throw new NotFoundException('Pontos de entrega não encontrado.')
-		}
-
-		return {
-			id: conjuntoDePontos.id.toString(),
-			pontos: conjuntoDePontos.pontos.map((ponto) => ({
-				id: ponto.id.toString(),
-				x: ponto.x,
-				y: ponto.y
-			}))
-		}
-	}
+	// atualizarPontos removido por não ser utilizado
 }
