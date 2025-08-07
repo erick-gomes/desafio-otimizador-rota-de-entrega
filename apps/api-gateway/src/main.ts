@@ -25,6 +25,7 @@ async function bootstrap() {
 			.setTitle('API Gateway')
 			.setDescription('API Gateway para microservices de pontos e rotas')
 			.setVersion('1.0')
+			.addBearerAuth()
 			.build()
 		const document = SwaggerModule.createDocument(app, config)
 		SwaggerModule.setup('docs', app, document)

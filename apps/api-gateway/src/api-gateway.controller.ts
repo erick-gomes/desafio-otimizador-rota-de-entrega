@@ -9,11 +9,14 @@ import {
 	Post,
 	UsePipes,
 	ValidationPipe,
+	BadRequestException,
+	NotFoundException,
+	ConflictException,
 	UseGuards
 } from '@nestjs/common'
+import { ClientProxy } from '@nestjs/microservices'
 import { JwtAuthGuard } from './token/jwt-auth.guard'
 import { TokenService } from './token/token.service'
-import { ClientProxy } from '@nestjs/microservices'
 import {
 	POINTS_SERVICE,
 	ROUTE_OPTIMIZATION_SERVICE
@@ -33,7 +36,8 @@ import {
 	ApiResponse,
 	ApiTags,
 	ApiParam,
-	ApiBody
+	ApiBody,
+	ApiBearerAuth
 } from '@nestjs/swagger'
 import { CreatePontoDto } from '@app/common/dtos/points-service/create-ponto.dto'
 import { LerPontosDto } from '@app/common/dtos/points-service/get-pontos.dto'
@@ -43,6 +47,7 @@ import { EncontrarRotaDto } from '@app/common/dtos/route-optimization-service/ge
 @Controller()
 export class ApiGatewayController {
 	private readonly logger = new Logger(ApiGatewayController.name)
+
 	constructor(
 		@Inject(POINTS_SERVICE)
 		private readonly pointsServiceClient: ClientProxy,
@@ -92,30 +97,11 @@ export class ApiGatewayController {
 	})
 	@ApiResponse({
 		status: 200,
-		description: 'Conjunto de pontos retornado com sucesso.',
-		examples: {
-			sucesso: {
-				summary: 'Exemplo de resposta',
-				value: {
-					id: '6841ec4e4860c6984b0bade9',
-					x: 0,
-					y: 0
-				}
-			}
-		}
+		description: 'Conjunto de pontos retornado com sucesso.'
 	})
 	@ApiResponse({
 		status: 404,
-		description: 'Conjunto de pontos não encontrado.',
-		examples: {
-			erro: {
-				summary: 'Exemplo de erro',
-				value: {
-					statusCode: 404,
-					message: 'Conjunto de pontos não encontrado.'
-				}
-			}
-		}
+		description: 'Conjunto de pontos não encontrado.'
 	})
 	@UsePipes(new ValidationPipe())
 	@Get('pontos/:id')
@@ -127,11 +113,22 @@ export class ApiGatewayController {
 				BuscarPontosResponse,
 				BuscarPontosRequest
 			>({ cmd: 'ler-pontos' }, { id })
+
 			const conjuntoDePontos = await firstValueFrom(conjuntoDePontosObserver)
+
+			if (!conjuntoDePontos || !conjuntoDePontos.pontos?.length) {
+				throw new NotFoundException(
+					`Conjunto de pontos com ID ${id} não encontrado.`
+				)
+			}
+
 			return conjuntoDePontos
 		} catch (error) {
-			this.logger.error('Erro ao buscar ponto por id', error)
-			throw error
+			this.logger.error(`Erro ao buscar ponto com ID ${params.id}`, error)
+			if (error instanceof NotFoundException) throw error
+			throw new BadRequestException(
+				'Erro ao buscar pontos. Verifique o ID informado.'
+			)
 		}
 	}
 
@@ -153,37 +150,10 @@ export class ApiGatewayController {
 	})
 	@ApiResponse({
 		status: 201,
-		description: 'Conjunto de pontos salvo com sucesso.',
-		examples: {
-			sucesso: {
-				summary: 'Exemplo de resposta',
-				value: {
-					message: 'Pontos cadastrados com sucesso.',
-					id: '6841ec4e4860c6984b0badef',
-					ids: [
-						'6841ec4e4860c6984b0bade9',
-						'6841ec4e4860c6984b0badea',
-						'6841ec4e4860c6984b0badeb',
-						'6841ec4e4860c6984b0badec',
-						'6841ec4e4860c6984b0baded'
-					]
-				}
-			}
-		}
+		description: 'Conjunto de pontos salvo com sucesso.'
 	})
-	@ApiResponse({
-		status: 400,
-		description: 'Dados inválidos.',
-		examples: {
-			erro: {
-				summary: 'Exemplo de erro',
-				value: {
-					statusCode: 400,
-					message: 'Dados inválidos.'
-				}
-			}
-		}
-	})
+	@ApiResponse({ status: 400, description: 'Dados inválidos.' })
+	@ApiBearerAuth()
 	@UseGuards(JwtAuthGuard)
 	@UsePipes(
 		new ArrayMinSizePipe(1),
@@ -201,11 +171,14 @@ export class ApiGatewayController {
 				CriarPontosResponse,
 				CriarPontosRequest
 			>({ cmd: 'salvar-pontos' }, { pontos: body })
+
 			const response = await firstValueFrom(conjuntoDePontosObserver)
 			return response
 		} catch (error) {
 			this.logger.error('Erro ao salvar pontos', error)
-			throw error
+			throw new ConflictException(
+				'Erro ao cadastrar os pontos. Verifique os dados enviados.'
+			)
 		}
 	}
 
@@ -218,37 +191,13 @@ export class ApiGatewayController {
 	})
 	@ApiResponse({
 		status: 200,
-		description: 'Rota otimizada retornada com sucesso.',
-		examples: {
-			sucesso: {
-				summary: 'Exemplo de resposta',
-				value: {
-					message: 'Rota de entrega encontrada com sucesso.',
-					ordemRota: [
-						'6841ec4e4860c6984b0bade9',
-						'6841ec4e4860c6984b0baded',
-						'6841ec4e4860c6984b0badeb',
-						'6841ec4e4860c6984b0badea',
-						'6841ec4e4860c6984b0badec'
-					],
-					distanciaTotal: 24.676963643024138
-				}
-			}
-		}
+		description: 'Rota otimizada retornada com sucesso.'
 	})
 	@ApiResponse({
 		status: 404,
-		description: 'Conjunto de pontos não encontrado.',
-		examples: {
-			erro: {
-				summary: 'Exemplo de erro',
-				value: {
-					statusCode: 404,
-					message: 'Conjunto de pontos não encontrado.'
-				}
-			}
-		}
+		description: 'Conjunto de pontos não encontrado.'
 	})
+	@ApiBearerAuth()
 	@UseGuards(JwtAuthGuard)
 	@UsePipes(new ValidationPipe())
 	@Get('rota/:pontosId')
@@ -260,11 +209,22 @@ export class ApiGatewayController {
 				BuscarRotaResponse,
 				BuscarRotaRequest
 			>({ cmd: 'otimizar-rota' }, { pontosId })
+
 			const rotaOtimizada = await firstValueFrom(rotaOtimizadaObserver)
+
+			if (!rotaOtimizada?.ordemRota?.length) {
+				throw new NotFoundException(
+					`Nenhuma rota encontrada para o conjunto com ID ${pontosId}.`
+				)
+			}
+
 			return rotaOtimizada
 		} catch (error) {
 			this.logger.error('Erro ao calcular rota', error)
-			throw error
+			if (error instanceof NotFoundException) throw error
+			throw new BadRequestException(
+				'Erro ao calcular rota. Verifique se os pontos existem.'
+			)
 		}
 	}
 }
